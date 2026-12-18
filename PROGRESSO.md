@@ -24,8 +24,8 @@ Substitua os traços pelo SHA curto da base e pela evidência concisa dos testes
 | 03 | `rua-03-autenticacao-local` | `rua-02-perfis-municipais` | Validada | `b3129e5` | 32 testes OK. Quatro perfis, expiração, limite, revogação e rotação concorrente. | https://github.com/rua-app/rua-monolito/pull/3 |
 | 04 | `rua-04-cadastro-cidadao` | `rua-03-autenticacao-local` | Validada | `cdbe311` | 36 testes OK. Cadastro, edição, municípios e sessão preservada. | https://github.com/rua-app/rua-monolito/pull/4 |
 | 05 | `rua-05-encaminhamento` | `rua-04-cadastro-cidadao` | Validada | `3cb7db0` | 41 testes OK. Cobertura por cidade, ambiguidade e concorrência entre duas conexões. | https://github.com/rua-app/rua-monolito/pull/5 |
-| 06 | `rua-06-abertura-chamado` | `rua-05-encaminhamento` | Validada | `7557fad` | 47 testes OK. CEP, limites geográficos, rollback e destino histórico. | A publicar |
-| 07 | `rua-07-consulta-chamados` | `rua-06-abertura-chamado` | Pendente | — | — | A conferir |
+| 06 | `rua-06-abertura-chamado` | `rua-05-encaminhamento` | Validada | `7557fad` | 47 testes OK. CEP, limites geográficos, rollback e destino histórico. | https://github.com/rua-app/rua-monolito/pull/6 |
+| 07 | `rua-07-consulta-chamados` | `rua-06-abertura-chamado` | Validada | `640f509` | 52 testes OK. Matriz RN001, troca de cidade, filtros, páginas e número constante de consultas. | A publicar |
 | 08 | `rua-08-atendimento` | `rua-07-consulta-chamados` | Pendente | — | — | A conferir |
 | 09 | `rua-09-fotos` | `rua-08-atendimento` | Pendente | — | — | A conferir |
 | 10 | `rua-10-prefeituras` | `rua-09-fotos` | Pendente | — | — | A conferir |
@@ -64,3 +64,4 @@ gh pr list --state all --limit 100 --json number,headRefName,baseRefName,state,u
 - #04 • Residência autodeclarada, sem comprovação de endereço. Conferir na #07 a perda de acesso inclusive aos próprios chamados anteriores.
 - #05 • Proposta de um destino por categoria e cidade. Par de chaves nativo do Django 5.2 e bloqueio da prefeitura nas atribuições. Ambiguidade impede resolução.
 - #06 • Município de abertura determinado provisoriamente pela residência. Coordenadas em par opcional e localização protegida.
+- #07 • A troca de residência prevista na #04 foi verificada com o mesmo JWT, inclusive para chamados próprios privados e públicos. Administrador sem acesso a registros individuais.

@@ -261,3 +261,21 @@ Inclua opcionalmente `bairro`, `referencia`, `cep` com oito dígitos ou o par
 ±180, respectivamente. Não é preciso GPS ou foto. Uma categoria sem
 cobertura, um endereço inválido ou a tentativa de impor o destino retorna
 400. O endereço e o chamado são gravados em uma só transação.
+
+## Consultar chamados e aplicar a RN001
+
+Em `GET /api/v1/chamados/`, a secretaria do chamado precisa estar
+no município de residência atual do cidadão. Dentro dessa cidade, ele vê
+os chamados públicos e os de sua autoria. Uma mudança de
+residência retira também o acesso aos registros próprios da cidade anterior.
+A prefeitura consulta a cidade inteira e a secretaria consulta apenas os
+chamados atribuídos a ela. O administrador de negócio não recebe acesso ao
+conteúdo dos chamados. A mesma regra precede os filtros, a contagem e a
+paginação.
+
+A lista ordena por data de criação e ID decrescentes. Por exemplo, use
+`GET /api/v1/chamados/?meus=true&status=EM_ANALISE`. Outros filtros
+disponíveis são `categoria` e `secretaria` por ID, `inicio` e `fim` em
+AAAA-MM-DD. As duas datas incluem o dia completo em America/Sao_Paulo.
+O detalhe `GET /api/v1/chamados/9/` inclui descrição e localização e omite
+a identificação do cidadão. Fora do escopo ou sem registro, retorna 404.
