@@ -1,0 +1,35 @@
+services:
+  aplicacao:
+    build: .devcontainer
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - .:/workspace
+      - ambiente:/workspace/.venv
+    env_file: .env
+    environment:
+      POSTGRES_HOST: banco
+      POSTGRES_PORT: "5432"
+      UV_LINK_MODE: copy
+    depends_on:
+      banco:
+        condition: service_healthy
+    command: sleep infinity
+
+  banco:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?}
+      POSTGRES_USER: ${POSTGRES_USER:?}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+    volumes:
+      - dados:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  dados:
+  ambiente:
