@@ -223,3 +223,17 @@ Com o token de acesso, envie `PATCH /api/v1/contas/eu/` com
 `{"prefeitura_id":2}`, `{"nome":"Célia Silva"}` ou ambos. A resposta 200
 já reflete o vínculo atual. Campos extras, senha fraca e prefeitura
 indisponível retornam 400. Outros perfis recebem 403 na edição.
+
+## Categorias disponíveis
+
+Com o acesso de cidadão, consulte `GET /api/v1/categorias/`. A lista
+paginada contém `id`, `nome` e `descricao` das opções com atendimento ativo
+na residência atual. A demonstração encaminha Pavimentação para Obras em
+Aparecida e para Vias em Goiânia. Limpeza urbana está disponível em Aparecida.
+
+O catálogo é compartilhado. No MVP, cada cidade tem um único responsável
+por categoria. As escritas de cobertura passam por `atribuir_categoria`,
+que trava a prefeitura e valida os vínculos. Use
+`resolver_secretaria(prefeitura_id, categoria_id)` para resolver o destino
+na transação da operação. Se houver ambiguidade ou ausência de atendimento,
+a resolução falha. Não insira associações diretamente pelo ORM.

@@ -32,9 +32,11 @@ def perfil_de(usuario):
 def prefeitura_ativa(prefeitura_id):
     """Executar dentro da transação que vai usar o vínculo."""
     try:
-        return Prefeitura.objects.select_for_update(of=("self",)).get(
-            pk=prefeitura_id, usuario__is_active=True
-        )
+        cidade = Prefeitura.objects.select_for_update().get(pk=prefeitura_id)
+        # Leia a conta após obter o bloqueio, inclusive se outra transação acabou de liberá-lo.
+        if not cidade.usuario.is_active:
+            raise Prefeitura.DoesNotExist
+        return cidade
     except Prefeitura.DoesNotExist:
         raise ValidationError({"prefeitura_id": "Escolha uma prefeitura ativa."}) from None
 
