@@ -237,3 +237,27 @@ que trava a prefeitura e valida os vínculos. Use
 `resolver_secretaria(prefeitura_id, categoria_id)` para resolver o destino
 na transação da operação. Se houver ambiguidade ou ausência de atendimento,
 a resolução falha. Não insira associações diretamente pelo ORM.
+
+## Abrir um chamado
+
+Use o acesso de cidadão e o ID de uma categoria disponível. Envie JSON em
+`POST /api/v1/chamados/`. A cidade de abertura é, provisoriamente, a de
+residência atual. A API define autor, secretaria e situação inicial.
+
+```json
+{
+  "titulo": "Buraco na pista",
+  "descricao": "Após a faixa de pedestres",
+  "categoria_id": 3,
+  "publico": true,
+  "localizacao": {"endereco": "Rua A, 120", "cep": "01234567"}
+}
+```
+
+A resposta 201 contém, por exemplo,
+`{"id":9,"status":"EM_ANALISE","secretaria_id":4}`. O endereço é obrigatório.
+Inclua opcionalmente `bairro`, `referencia`, `cep` com oito dígitos ou o par
+`latitude`, `longitude` com até seis casas decimais. Os limites são ±90 e
+±180, respectivamente. Não é preciso GPS ou foto. Uma categoria sem
+cobertura, um endereço inválido ou a tentativa de impor o destino retorna
+400. O endereço e o chamado são gravados em uma só transação.
