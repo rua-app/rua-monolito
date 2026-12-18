@@ -21,8 +21,8 @@ Substitua os traços pelo SHA curto da base e pela evidência concisa dos testes
 |---|---|---|---|---|---|---|
 | 01 | `rua-01-base-django` | `main` | Validada | `793bcf5` | 18 testes OK. Esquema idêntico após duas aplicações, saúde sem SQL. | https://github.com/rua-app/rua-monolito/pull/1 |
 | 02 | `rua-02-perfis-municipais` | `rua-01-base-django` | Validada | `fd4affd` | 24 testes OK. Carga repetida, rollback e duas associações concorrentes. | https://github.com/rua-app/rua-monolito/pull/2 |
-| 03 | `rua-03-autenticacao-local` | `rua-02-perfis-municipais` | Validada | `b3129e5` | 32 testes OK. Quatro perfis, expiração, limite, revogação e rotação concorrente. | A publicar |
-| 04 | `rua-04-cadastro-cidadao` | `rua-03-autenticacao-local` | Pendente | — | — | A conferir |
+| 03 | `rua-03-autenticacao-local` | `rua-02-perfis-municipais` | Validada | `b3129e5` | 32 testes OK. Quatro perfis, expiração, limite, revogação e rotação concorrente. | https://github.com/rua-app/rua-monolito/pull/3 |
+| 04 | `rua-04-cadastro-cidadao` | `rua-03-autenticacao-local` | Validada | `cdbe311` | 36 testes OK. Cadastro, edição, municípios e sessão preservada. | A publicar |
 | 05 | `rua-05-encaminhamento` | `rua-04-cadastro-cidadao` | Pendente | — | — | A conferir |
 | 06 | `rua-06-abertura-chamado` | `rua-05-encaminhamento` | Pendente | — | — | A conferir |
 | 07 | `rua-07-consulta-chamados` | `rua-06-abertura-chamado` | Pendente | — | — | A conferir |
@@ -61,3 +61,4 @@ gh pr list --state all --limit 100 --json number,headRefName,baseRefName,state,u
 - #01 • Instalação opcional do Codex CLI 0.179.0 verificada em x86_64. O kernel negou namespaces ao teste de sandbox. Autenticação manual, isolamento em host compatível e aarch64 ficam pendentes.
 - #02 • Demonstração exclusiva de desenvolvimento com DEBUG ativo e senha do ambiente. Perfis de negócio criados pela operação transacional, com bloqueio por usuário.
 - #03 • PyJWT 2.15.1 estável com suporte declarado a Python 3.14. Acesso de 15 minutos e renovação de sete dias configuráveis. Limite de entrada por endereço remoto no cache do processo. A tabela técnica de renovações guarda só UUID, vínculo e prazo.
+- #04 • Residência autodeclarada, sem comprovação de endereço. Conferir na #07 a perda de acesso inclusive aos próprios chamados anteriores.
