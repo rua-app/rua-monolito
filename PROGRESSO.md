@@ -19,8 +19,8 @@ Substitua os traços pelo SHA curto da base e pela evidência concisa dos testes
 
 | Task | Branch | Base do PR | Estado local | SHA da base | Testes e observações | PR no GitHub |
 |---|---|---|---|---|---|---|
-| 01 | `rua-01-base-django` | `main` | Validada | `793bcf5` | 18 testes OK. Esquema idêntico após duas aplicações, saúde sem SQL. | A publicar |
-| 02 | `rua-02-perfis-municipais` | `rua-01-base-django` | Pendente | — | — | A conferir |
+| 01 | `rua-01-base-django` | `main` | Validada | `793bcf5` | 18 testes OK. Esquema idêntico após duas aplicações, saúde sem SQL. | https://github.com/rua-app/rua-monolito/pull/1 |
+| 02 | `rua-02-perfis-municipais` | `rua-01-base-django` | Validada | `fd4affd` | 24 testes OK. Carga repetida, rollback e duas associações concorrentes. | A publicar |
 | 03 | `rua-03-autenticacao-local` | `rua-02-perfis-municipais` | Pendente | — | — | A conferir |
 | 04 | `rua-04-cadastro-cidadao` | `rua-03-autenticacao-local` | Pendente | — | — | A conferir |
 | 05 | `rua-05-encaminhamento` | `rua-04-cadastro-cidadao` | Pendente | — | — | A conferir |
@@ -59,3 +59,4 @@ gh pr list --state all --limit 100 --json number,headRefName,baseRefName,state,u
 - #01 • CPython 3.14.11 convencional. Os metadados do PyPI confirmaram versões estáveis compatíveis de Django 5.2.20, DRF 3.18.3 e psycopg 3.3.10. Mantido o lock existente. PostgreSQL 18.7 em socket privado, testes como UID 1000, sem tocar no banco local preexistente.
 - #01 • Cópia limpa com .env gerado duas vezes sem sobrescrita, uv, script de preparação, duas migrações com esquema idêntico por pg_dump e GET /saude/ no servidor local. Compose v2 config --quiet passou. Sem daemon Docker, criação da imagem, montagem de volumes, porta privada e persistência após rebuild dependem de um novo Codespace. Sem reconstrução nesta sessão.
 - #01 • Instalação opcional do Codex CLI 0.179.0 verificada em x86_64. O kernel negou namespaces ao teste de sandbox. Autenticação manual, isolamento em host compatível e aarch64 ficam pendentes.
+- #02 • Demonstração exclusiva de desenvolvimento com DEBUG ativo e senha do ambiente. Perfis de negócio criados pela operação transacional, com bloqueio por usuário.

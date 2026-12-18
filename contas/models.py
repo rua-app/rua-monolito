@@ -3,7 +3,8 @@ from django.contrib.auth.hashers import identify_hasher
 from django.contrib.auth.models import PermissionsMixin
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
-from django.db import models
+from django.core.validators import RegexValidator
+from django.db import models, transaction
 from django.db.models.functions import Lower, Trim
 
 
@@ -101,3 +102,69 @@ class Usuario(AbstractBaseUser, PermissionsMixin):
         elif not self.google_sub:
             raise ValidationError("Informe uma senha ou vincule uma conta externa.")
         return super().save(*args, **kwargs)
+
+
+class Perfil(models.Model):
+    usuario = models.OneToOneField(Usuario, primary_key=True, on_delete=models.PROTECT)
+
+    class Meta:
+        abstract = True
+
+    def save(self, *args, **kwargs):
+        # Todas as subclasses disputam o mesmo bloqueio, inclusive no ORM direto.
+        with transaction.atomic():
+            if self._state.adding:
+                if not self.usuario_id:
+                    raise ValidationError("Informe a conta.")
+                conta = Usuario.objects.select_for_update().get(pk=self.usuario_id)
+                if conta.is_staff or conta.is_superuser:
+                    raise ValidationError("Conta técnica não recebe perfil de negócio.")
+                if any(modelo.objects.filter(pk=conta.pk).exists() for modelo in PERFIS):
+                    raise ValidationError("A conta já tem um perfil.")
+            self.full_clean()
+            return super().save(*args, **kwargs)
+
+
+class Administrador(Perfil):
+    class Meta:
+        db_table = "administrador"
+
+
+class Prefeitura(Perfil):
+    municipio = models.CharField(max_length=120)
+    uf = models.CharField(max_length=2, validators=[RegexValidator(r"^[A-Z]{2}\Z", "UF inválida.")])
+
+    class Meta:
+        db_table = "prefeitura"
+        constraints = [
+            models.UniqueConstraint(Lower("municipio"), "uf", name="prefeitura_municipio_uf"),
+            models.CheckConstraint(condition=models.Q(uf__regex=r"^[A-Z]{2}$"), name="uf_valida"),
+            models.CheckConstraint(
+                condition=~models.Q(municipio="") & ~models.Q(municipio__regex=r"^\s|\s$|\s{2}"),
+                name="municipio_normalizado",
+            ),
+        ]
+
+    def clean_fields(self, exclude=None):
+        self.municipio = " ".join((self.municipio or "").split())
+        self.uf = (self.uf or "").strip()
+        super().clean_fields(exclude=exclude)
+
+
+class Secretaria(Perfil):
+    prefeitura = models.ForeignKey(Prefeitura, on_delete=models.PROTECT, related_name="secretarias")
+
+    class Meta:
+        db_table = "secretaria"
+
+
+class Cidadao(Perfil):
+    prefeitura = models.ForeignKey(Prefeitura, on_delete=models.PROTECT, related_name="moradores")
+
+    class Meta:
+        db_table = "cidadao"
+        verbose_name = "cidadão"
+        verbose_name_plural = "cidadãos"
+
+
+PERFIS = (Cidadao, Administrador, Prefeitura, Secretaria)
