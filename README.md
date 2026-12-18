@@ -147,3 +147,29 @@ ambiente com o responsável, mantendo o sandbox ativo. Para autenticar, siga
 as instruções no terminal em uma conta com login por dispositivo habilitado.
 Guarde credenciais fora do repositório. Consulte a [referência do CLI](https://developers.openai.com/codex/cli/reference/)
 e o [guia de autenticação](https://developers.openai.com/codex/auth/).
+
+## Perfis e demonstração local
+
+Crie contas de negócio por `contas.servicos.criar_conta`. A conta e seu único
+perfil compartilham a chave `usuario_id` e são gravados juntos. A associação
+a uma conta existente usa `associar_perfil` e trava o usuário durante a
+verificação. Evite inserções em lote de perfis, que pulam a validação do
+modelo. O administrador de negócio não recebe privilégios técnicos.
+Uma prefeitura identifica o par município e UF. Cada secretaria tem uma
+conta institucional e cada cidadão possui uma prefeitura de residência.
+
+Em banco exclusivo de desenvolvimento, após migrar, use Bash para ler uma
+senha fictícia forte sem exibi-la. A carga pode ser repetida, preserva as
+credenciais existentes e falha se houver vínculos conflitantes.
+
+```bash
+read -rs -p 'Senha fictícia da demonstração ' RUA_SENHA_DEMONSTRACAO
+export RUA_SENHA_DEMONSTRACAO
+DEBUG=True uv run --locked python manage.py carregar_demonstracao
+unset RUA_SENHA_DEMONSTRACAO
+```
+
+Os logins abaixo usam o sufixo `@example.org`. A conta `admin` administra a
+plataforma. Em Aparecida de Goiânia (GO), use `aparecida`, `obras`, `limpeza`,
+`ana` e `bia`. Em Goiânia (GO), use `goiania`, `vias` e `caio`. A carga não
+habilita depuração nas demais execuções.
