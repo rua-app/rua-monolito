@@ -1,7 +1,7 @@
 from django.core.exceptions import ValidationError
-from django.db import transaction
+from django.db import IntegrityError, transaction
 
-from .models import PERFIS, Usuario
+from .models import PERFIS, Cidadao, Prefeitura, Usuario
 
 
 def associar_perfil(usuario, modelo, **dados):
@@ -27,3 +27,38 @@ def perfil_de(usuario):
     if len(perfis) == 1 and not usuario.is_superuser and not usuario.is_staff:
         return perfis[0]
     return None
+
+
+def prefeitura_ativa(prefeitura_id):
+    """Executar dentro da transação que vai usar o vínculo."""
+    try:
+        return Prefeitura.objects.select_for_update(of=("self",)).get(
+            pk=prefeitura_id, usuario__is_active=True
+        )
+    except Prefeitura.DoesNotExist:
+        raise ValidationError({"prefeitura_id": "Escolha uma prefeitura ativa."}) from None
+
+
+@transaction.atomic
+def cadastrar_cidadao(*, nome, email, senha, prefeitura_id):
+    prefeitura = prefeitura_ativa(prefeitura_id)
+    try:
+        return criar_conta(Cidadao, nome=nome, email=email, senha=senha, prefeitura=prefeitura)
+    except IntegrityError as erro:
+        if getattr(erro.__cause__, "sqlstate", None) != "23505":
+            raise
+        raise ValidationError({"email": "Não foi possível cadastrar esta conta."}) from None
+
+
+@transaction.atomic
+def editar_cidadao(usuario, *, nome=None, prefeitura_id=None):
+    cidade = prefeitura_ativa(prefeitura_id) if prefeitura_id else None
+    conta = Usuario.objects.select_for_update().get(pk=usuario.pk)
+    cidadao = Cidadao.objects.select_for_update().get(usuario=conta)
+    if nome is not None and nome != conta.nome:
+        conta.nome = nome
+        conta.save(update_fields=["nome"])
+    if cidade and cidade.pk != cidadao.prefeitura_id:
+        cidadao.prefeitura = cidade
+        cidadao.save(update_fields=["prefeitura"])
+    return conta

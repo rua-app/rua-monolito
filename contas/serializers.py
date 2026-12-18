@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from configuracao.api import EntradaEstrita
+from configuracao.api import EntradaEstrita, Identificador
 
 from .models import Prefeitura
 from .servicos import perfil_de
@@ -37,3 +37,25 @@ class ContaSaida(serializers.Serializer):
         if cidade:
             return MunicipioSaida(cidade).data
         return None
+
+
+class CadastroCidadao(EntradaEstrita):
+    nome = serializers.CharField(max_length=150)
+    email = serializers.EmailField(max_length=254)
+    senha = serializers.CharField(write_only=True, trim_whitespace=False, max_length=4096)
+    prefeitura_id = Identificador()
+
+    def validate_senha(self, valor):
+        if not valor.strip():
+            raise serializers.ValidationError("Informe a senha.")
+        return valor
+
+
+class EdicaoCidadao(EntradaEstrita):
+    nome = serializers.CharField(max_length=150, required=False)
+    prefeitura_id = Identificador(required=False)
+
+    def validate(self, dados):
+        if not dados:
+            raise serializers.ValidationError("Informe o nome ou a prefeitura.")
+        return dados

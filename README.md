@@ -201,3 +201,25 @@ na entrada. Dados malformados retornam 400 com `erro` e `campos`. A entrada
 limita dez tentativas por minuto por endereço remoto e responde 429 no
 excesso. O cache padrão é local a cada processo. Em implantação com múltiplas
 instâncias, configure cache compartilhado e limites no proxy confiável.
+
+## Cadastro e residência
+
+A residência no MVP é autodeclarada e não comprova endereço. O cadastro
+público cria exclusivamente um cidadão. Descubra o ID com
+`GET /api/v1/municipios/?busca=Goi`. A lista pública contém só municípios
+ativos com `id`, `municipio` e `uf`. As listas paginadas usam `count`, `next`,
+`previous` e `results`. Use `page=2&tamanho=20` para navegar, com 20 registros
+por padrão e teto de 100.
+
+Envie `POST /api/v1/cidadaos/` com os dados abaixo, substituindo os valores
+de exemplo. O retorno 201 traz o perfil. Use a rota de entrada para iniciar
+a sessão.
+
+```json
+{"nome":"Célia","email":"celia@example.org","senha":"<senha forte>","prefeitura_id":1}
+```
+
+Com o token de acesso, envie `PATCH /api/v1/contas/eu/` com
+`{"prefeitura_id":2}`, `{"nome":"Célia Silva"}` ou ambos. A resposta 200
+já reflete o vínculo atual. Campos extras, senha fraca e prefeitura
+indisponível retornam 400. Outros perfis recebem 403 na edição.
