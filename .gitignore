@@ -9,3 +9,4 @@ __pycache__/
 .aws/
 .env.*
 !.env.exemplo
+midia_privada/
