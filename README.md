@@ -413,13 +413,3 @@ Apenas administrador de negócio. Use `?inicio=2026-12-01&fim=2026-12-31` nas du
 O cidadão usa `PUT /api/v1/chamados/{id}/acompanhamento/` para seguir um chamado público da cidade atual e DELETE na mesma URL para deixar de seguir. Ambos retornam 204, mesmo em repetições. Outra cidade ou registro privado retorna 404. O vínculo único permanece após desativação, auditado por cidadão e chamado nessa ordem.
 
 `GET /api/v1/chamados/?acompanhados=true` pagina os vínculos ativos ainda visíveis. O filtro `meus=true` consulta autoria independentemente da inscrição. Juntos, os filtros retornam a interseção.
-
-### Notificações
-
-Ao publicar uma etapa ou mudar o status, a equipe gera um aviso por cidadão elegível na mesma transação. O autor não precisa seguir. Somente seguidores ativos recebem novos avisos de chamados públicos. A residência atual vale também para o autor.
-
-- `GET /api/v1/notificacoes/` lista avisos do cidadão em ordem decrescente de data e ID, com paginação. Campos id, chamado_id, mensagem, lida (inicialmente false) e criado_em.
-- `GET /api/v1/notificacoes/{id}/` consulta um aviso ainda acessível. `PATCH` na mesma rota aceita somente `{"lida":true}` e retorna o aviso atualizado. A repetição não gera nova escrita. Avisos alheios ou fora da cidade retornam 404.
-- Proposta de MVP com e-mail opcional após commit. Para ativar, configure NOTIFICAR_EMAIL=True, URL_PUBLICA com a origem HTTPS confiável, DEFAULT_FROM_EMAIL e um relay SMTP local confiável via EMAIL_HOST e EMAIL_PORT. O link para o detalhe exige autenticação e não contém credenciais. O envio revalida residência, conta e inscrição. Falhas não desfazem o atendimento. Sem fila de retentativas ou push móvel. Os testes usam caixa em memória.
-
-A migração notificacoes 0001 instala o gatilho de auditoria. A conta que publicou o evento responde pelo INSERT e o destinatário pelo UPDATE de leitura.
