@@ -28,7 +28,6 @@ INSTALLED_APPS = [
     "chamados",
     "anexos",
     "auditoria",
-    "notificacoes",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
