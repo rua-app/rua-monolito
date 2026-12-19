@@ -9,6 +9,7 @@ from contas.servicos import perfil_de
 
 from .abertura import abrir_chamado
 from .atendimento import alterar_status, registrar_etapa
+from .catalogo import salvar_categoria
 from .consultas import filtrar_chamados, visiveis_para
 from .encaminhamento import categorias_disponiveis
 from .models import Etapa
@@ -26,6 +27,9 @@ from .serializers import (
 
 
 class Categorias(ListAPIView):
+    def post(self, request):
+        return salvar_categoria(request)
+
     serializer_class = CategoriaSaida
     pagination_class = Paginacao
 

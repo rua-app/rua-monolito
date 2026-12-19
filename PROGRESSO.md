@@ -29,8 +29,8 @@ Substitua os traços pelo SHA curto da base e pela evidência concisa dos testes
 | 08 | `rua-08-atendimento` | `rua-07-consulta-chamados` | Validada | `1c6ab88` | 57 testes OK. Fluxo em duas cidades por HTTP, linha do tempo e disputa 200/409. | https://github.com/rua-app/rua-monolito/pull/8 |
 | 09 | `rua-09-fotos` | `rua-08-atendimento` | Validada | `8662dd6` | 61 testes OK. Fotos, RN001, limites, exclusividade, falhas e nova tentativa. | https://github.com/rua-app/rua-monolito/pull/9 |
 | 10 | `rua-10-prefeituras` | `rua-09-fotos` | Validada | `cf3543e` | 65 testes OK. Provisionamento, isolamento, suspensão e reativação. | https://github.com/rua-app/rua-monolito/pull/10 |
-| 11 | `rua-11-secretarias` | `rua-10-prefeituras` | Validada | `b56086a` | 68 testes OK. Isolamento, lacunas e histórico. | A publicar |
-| 12 | `rua-12-gestao-categorias` | `rua-11-secretarias` | Pendente | — | — | A conferir |
+| 11 | `rua-11-secretarias` | `rua-10-prefeituras` | Validada | `b56086a` | 68 testes OK. Isolamento, lacunas e histórico. | https://github.com/rua-app/rua-monolito/pull/11 |
+| 12 | `rua-12-gestao-categorias` | `rua-11-secretarias` | Validada | `1d5b058` | 71 testes OK. Catálogo, troca idempotente, isolamento e rollback. | A publicar |
 | 13 | `rua-13-login-google` | `rua-12-gestao-categorias` | Pendente | — | — | A conferir |
 | 14 | `rua-14-indicadores-municipais` | `rua-13-login-google` | Pendente | — | — | A conferir |
 | 15 | `rua-15-comentarios` | `rua-14-indicadores-municipais` | Pendente | — | — | A conferir |
@@ -66,3 +66,4 @@ gh pr list --state all --limit 100 --json number,headRefName,baseRefName,state,u
 - #06 • Município de abertura determinado provisoriamente pela residência. Coordenadas em par opcional e localização protegida.
 - #07 • A troca de residência prevista na #04 foi verificada com o mesmo JWT, inclusive para chamados próprios privados e públicos. Administrador sem acesso a registros individuais.
 - #08 • Sequência inicial EM_ANALISE → ABERTO → FECHADO. Marco validado também no servidor local em banco novo, duas cargas, sessões reais, vistoria, encerramento, 404 em outra cidade e troca de residência.
+- #12 • Proposta provisória do RF004. A edição global prevista para a prefeitura fica reservada ao administrador. A prefeitura gerencia apenas associações locais.

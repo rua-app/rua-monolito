@@ -343,3 +343,13 @@ senha na criação. O administrador também informa prefeitura_id. Consulte
 ou edite em `/api/v1/secretarias/7/` com GET ou PATCH. Nome, email e ativo
 são editáveis. Ao enviar `{"ativo":false}`, confira categorias_sem_cobertura.
 A prefeitura conserva o histórico. A reativação verifica as associações.
+
+## Catálogo e cobertura
+
+O administrador cadastra com POST em `/api/v1/categorias/` usando nome e
+descricao. PATCH em `/api/v1/categorias/3/` aceita também ativo. Para
+diagnosticar falta de cobertura, a prefeitura ou o administrador consulta
+`GET /api/v1/prefeituras/2/categorias/3/responsavel/`. Se disponivel for
+falso, confira a ativação da categoria e use PUT com `{"secretaria_id":7}`
+para atribuir uma equipe ativa local. DELETE remove a associação. A mudança
+vale para novos chamados e preserva a equipe dos antigos.
