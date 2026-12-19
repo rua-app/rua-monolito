@@ -93,3 +93,14 @@ class Etapa(models.Model):
     class Meta:
         db_table = "etapa"
         ordering = ["criado_em", "id"]
+
+
+class Comentario(models.Model):
+    chamado = models.ForeignKey(Chamado, on_delete=models.PROTECT, related_name="comentarios")
+    cidadao = models.ForeignKey(Cidadao, on_delete=models.PROTECT, related_name="comentarios")
+    texto = models.TextField()
+    criado_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "comentario"
+        ordering = ["criado_em", "id"]
