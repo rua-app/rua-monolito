@@ -57,6 +57,7 @@ class Periodo(EntradaEstrita):
 
 
 class FiltrosChamado(Periodo):
+    acompanhados = serializers.BooleanField(required=False)
     meus = serializers.BooleanField(required=False)
     categoria = Identificador(required=False)
     secretaria = Identificador(required=False)
