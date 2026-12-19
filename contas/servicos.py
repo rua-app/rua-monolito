@@ -42,10 +42,17 @@ def prefeitura_ativa(prefeitura_id):
 
 
 @transaction.atomic
-def cadastrar_cidadao(*, nome, email, senha, prefeitura_id):
+def cadastrar_cidadao(*, nome, email, prefeitura_id, senha=None, google_sub=None):
     prefeitura = prefeitura_ativa(prefeitura_id)
     try:
-        return criar_conta(Cidadao, nome=nome, email=email, senha=senha, prefeitura=prefeitura)
+        return criar_conta(
+            Cidadao,
+            nome=nome,
+            email=email,
+            senha=senha,
+            google_sub=google_sub,
+            prefeitura=prefeitura,
+        )
     except IntegrityError as erro:
         if getattr(erro.__cause__, "sqlstate", None) != "23505":
             raise
