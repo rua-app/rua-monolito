@@ -23,8 +23,8 @@ Substitua os traços pelo SHA curto da base e pela evidência concisa dos testes
 | 02 | `rua-02-perfis-municipais` | `rua-01-base-django` | Validada | `fd4affd` | 24 testes OK. Carga repetida, rollback e duas associações concorrentes. | https://github.com/rua-app/rua-monolito/pull/2 |
 | 03 | `rua-03-autenticacao-local` | `rua-02-perfis-municipais` | Validada | `b3129e5` | 32 testes OK. Quatro perfis, expiração, limite, revogação e rotação concorrente. | https://github.com/rua-app/rua-monolito/pull/3 |
 | 04 | `rua-04-cadastro-cidadao` | `rua-03-autenticacao-local` | Validada | `cdbe311` | 36 testes OK. Cadastro, edição, municípios e sessão preservada. | https://github.com/rua-app/rua-monolito/pull/4 |
-| 05 | `rua-05-encaminhamento` | `rua-04-cadastro-cidadao` | Validada | `3cb7db0` | 41 testes OK. Cobertura por cidade, ambiguidade e concorrência entre duas conexões. | A publicar |
-| 06 | `rua-06-abertura-chamado` | `rua-05-encaminhamento` | Pendente | — | — | A conferir |
+| 05 | `rua-05-encaminhamento` | `rua-04-cadastro-cidadao` | Validada | `3cb7db0` | 41 testes OK. Cobertura por cidade, ambiguidade e concorrência entre duas conexões. | https://github.com/rua-app/rua-monolito/pull/5 |
+| 06 | `rua-06-abertura-chamado` | `rua-05-encaminhamento` | Validada | `7557fad` | 47 testes OK. CEP, limites geográficos, rollback e destino histórico. | A publicar |
 | 07 | `rua-07-consulta-chamados` | `rua-06-abertura-chamado` | Pendente | — | — | A conferir |
 | 08 | `rua-08-atendimento` | `rua-07-consulta-chamados` | Pendente | — | — | A conferir |
 | 09 | `rua-09-fotos` | `rua-08-atendimento` | Pendente | — | — | A conferir |
@@ -63,3 +63,4 @@ gh pr list --state all --limit 100 --json number,headRefName,baseRefName,state,u
 - #03 • PyJWT 2.15.1 estável com suporte declarado a Python 3.14. Acesso de 15 minutos e renovação de sete dias configuráveis. Limite de entrada por endereço remoto no cache do processo. A tabela técnica de renovações guarda só UUID, vínculo e prazo.
 - #04 • Residência autodeclarada, sem comprovação de endereço. Conferir na #07 a perda de acesso inclusive aos próprios chamados anteriores.
 - #05 • Proposta de um destino por categoria e cidade. Par de chaves nativo do Django 5.2 e bloqueio da prefeitura nas atribuições. Ambiguidade impede resolução.
+- #06 • Município de abertura determinado provisoriamente pela residência. Coordenadas em par opcional e localização protegida.
