@@ -1,8 +1,10 @@
 from django.urls import path
 
-from . import gestao, views
+from . import gestao, secretarias, views
 
 urlpatterns = [
+    path("secretarias/", secretarias.Secretarias.as_view()),
+    path("secretarias/<int:pk>/", secretarias.DetalheSecretaria.as_view()),
     path("prefeituras/", gestao.Prefeituras.as_view()),
     path("prefeituras/<int:pk>/", gestao.DetalhePrefeitura.as_view()),
     path("municipios/", views.Municipios.as_view()),
