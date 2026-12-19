@@ -28,8 +28,8 @@ Substitua os traços pelo SHA curto da base e pela evidência concisa dos testes
 | 07 | `rua-07-consulta-chamados` | `rua-06-abertura-chamado` | Validada | `640f509` | 52 testes OK. Matriz RN001, troca de cidade, filtros, páginas e número constante de consultas. | https://github.com/rua-app/rua-monolito/pull/7 |
 | 08 | `rua-08-atendimento` | `rua-07-consulta-chamados` | Validada | `1c6ab88` | 57 testes OK. Fluxo em duas cidades por HTTP, linha do tempo e disputa 200/409. | https://github.com/rua-app/rua-monolito/pull/8 |
 | 09 | `rua-09-fotos` | `rua-08-atendimento` | Validada | `8662dd6` | 61 testes OK. Fotos, RN001, limites, exclusividade, falhas e nova tentativa. | https://github.com/rua-app/rua-monolito/pull/9 |
-| 10 | `rua-10-prefeituras` | `rua-09-fotos` | Validada | `cf3543e` | 65 testes OK. Provisionamento, isolamento, suspensão e reativação. | A publicar |
-| 11 | `rua-11-secretarias` | `rua-10-prefeituras` | Pendente | — | — | A conferir |
+| 10 | `rua-10-prefeituras` | `rua-09-fotos` | Validada | `cf3543e` | 65 testes OK. Provisionamento, isolamento, suspensão e reativação. | https://github.com/rua-app/rua-monolito/pull/10 |
+| 11 | `rua-11-secretarias` | `rua-10-prefeituras` | Validada | `b56086a` | 68 testes OK. Isolamento, lacunas e histórico. | A publicar |
 | 12 | `rua-12-gestao-categorias` | `rua-11-secretarias` | Pendente | — | — | A conferir |
 | 13 | `rua-13-login-google` | `rua-12-gestao-categorias` | Pendente | — | — | A conferir |
 | 14 | `rua-14-indicadores-municipais` | `rua-13-login-google` | Pendente | — | — | A conferir |
