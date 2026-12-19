@@ -68,3 +68,13 @@ class TestesCatalogo(CenarioChamados):
         self.assertEqual(self.client.get(self.rota).data["secretaria_id"], self.obras.pk)
         self.conectar(self.goiania)
         self.assertEqual(self.definir(self.vias).status_code, 404)
+
+    def test_formulario_de_categoria_preserva_padrao_ativo(self):
+        self.conectar(self.admin)
+        rota = "/api/v1/categorias/"
+        for nome, extra, esperado in [("Água", {}, True), ("Luz", {"ativo": "false"}, False)]:
+            with self.subTest(nome=nome):
+                dados = {"nome": nome, "descricao": "Manutenção"} | extra
+                resposta = self.client.post(rota, dados, format="multipart")
+                self.assertEqual(resposta.status_code, 201)
+                self.assertIs(resposta.data["ativo"], esperado)

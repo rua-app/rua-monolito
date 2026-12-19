@@ -49,7 +49,7 @@ def registrar_etapa(usuario, chamado_id, descricao):
 @servico
 def alterar_status(usuario, chamado_id, status):
     chamado = chamado_para_atendimento(usuario, chamado_id)
-    if PROXIMO_STATUS.get(chamado.status) != status:
+    if chamado.status not in PROXIMO_STATUS or PROXIMO_STATUS[chamado.status] != status:
         raise ConflitoDeStatus()
     chamado.status = status
     chamado.save(update_fields=["status"])

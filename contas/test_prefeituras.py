@@ -85,3 +85,29 @@ class GestaoMunicipal(CenarioChamados):
             Usuario.objects.filter(pk=self.admin.pk).update(is_staff=True)
         self.conectar(self.admin)
         self.assertEqual(self.client.get(self.rota).status_code, 401)
+
+    def test_formulario_sem_ativo_preserva_prefeitura_e_secretaria(self):
+        self.conectar(self.admin)
+        for recurso, conta in [("secretarias", self.obras), ("prefeituras", self.aparecida)]:
+            with self.subTest(recurso=recurso):
+                rota = f"/api/v1/{recurso}/{conta.pk}/"
+                resposta = self.client.patch(rota, {"nome": "Novo nome"}, format="multipart")
+                self.assertEqual(resposta.status_code, 200)
+                self.assertTrue(resposta.data["ativo"])
+                self.assertEqual(self.client.patch(rota, {}, format="multipart").status_code, 400)
+                self.assertTrue(self.client.get(rota).data["ativo"])
+
+    def test_email_institucional_respeita_limite_apos_normalizacao(self):
+        self.conectar(self.admin)
+        rota = f"{self.rota}{self.aparecida.pk}/"
+        dominio = ".".join(["a" * 60] * 3) + ".info"
+        email = "b" * 64 + "@İ." + dominio
+        self.assertEqual(len(email), 254)
+        resposta = self.client.patch(rota, {"email": email}, format="json")
+        self.assertEqual(resposta.status_code, 400)
+        self.assertIn("email", resposta.data["campos"])
+        self.assertEqual(self.client.get(rota).data["email"], self.aparecida.email)
+        valido = email[1:]
+        resposta = self.client.patch(rota, {"email": valido}, format="json")
+        self.assertEqual(resposta.status_code, 200)
+        self.assertEqual(resposta.data["email"], valido.lower())

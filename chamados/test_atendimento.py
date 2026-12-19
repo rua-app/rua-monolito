@@ -11,6 +11,7 @@ from contas.cenarios import HASH_DE_TESTE, carregar
 from contas.models import Usuario
 
 from .abertura import abrir_chamado
+from .atendimento import ConflitoDeStatus, alterar_status
 from .cenarios import CenarioChamados
 from .models import Categoria, Chamado, Etapa
 
@@ -70,6 +71,15 @@ class TestesAtendimento(CenarioChamados):
             self.assertEqual(self.registrar().status_code, esperado)
         self.assertFalse(Etapa.objects.exists())
         self.assertEqual(Chamado.objects.get().status, "EM_ANALISE")
+
+    def test_fechado_recusa_destino_nulo_no_servico(self):
+        self.conectar(self.obras)
+        self.assertEqual(self.mudar("ABERTO").status_code, 200)
+        self.assertEqual(self.mudar("FECHADO").status_code, 200)
+        with self.assertRaises(ConflitoDeStatus):
+            alterar_status(self.obras, self.chamado.pk, None)
+        self.chamado.refresh_from_db()
+        self.assertEqual(self.chamado.status, "FECHADO")
 
     def test_transicoes_invalidas_e_repetidas_em_conflito(self):
         self.conectar(self.obras)
