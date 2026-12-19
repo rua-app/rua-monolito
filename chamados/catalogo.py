@@ -6,7 +6,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from auditoria.contexto import escrita
-from configuracao.api import EntradaEstrita, Identificador
+from configuracao.api import BooleanoExplicito, EntradaEstrita, Identificador
 from contas.models import Administrador, Prefeitura
 from contas.servicos import perfil_de, prefeitura_ativa
 
@@ -17,7 +17,7 @@ from .models import Categoria
 class DadosCategoria(EntradaEstrita):
     nome = serializers.CharField(max_length=100)
     descricao = serializers.CharField()
-    ativo = serializers.BooleanField(required=False)
+    ativo = BooleanoExplicito(required=False)
 
 
 def salvar_categoria(request, pk=None):
