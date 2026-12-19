@@ -1,6 +1,8 @@
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 
+from auditoria.contexto import atual, autoria, servico
+
 from .models import PERFIS, Cidadao, Prefeitura, Usuario
 
 
@@ -14,7 +16,8 @@ def associar_perfil(usuario, modelo, **dados):
 @transaction.atomic
 def criar_conta(modelo, *, nome, email, senha=None, google_sub=None, **dados):
     usuario = Usuario.objects.create_user(email, nome, senha, google_sub=google_sub)
-    return associar_perfil(usuario, modelo, **dados)
+    with autoria(int(atual() or usuario.pk)):
+        return associar_perfil(usuario, modelo, **dados)
 
 
 def perfil_de(usuario):
@@ -59,7 +62,7 @@ def cadastrar_cidadao(*, nome, email, prefeitura_id, senha=None, google_sub=None
         raise ValidationError({"email": "Não foi possível cadastrar esta conta."}) from None
 
 
-@transaction.atomic
+@servico
 def editar_cidadao(usuario, *, nome=None, prefeitura_id=None):
     cidade = prefeitura_ativa(prefeitura_id) if prefeitura_id else None
     conta = Usuario.objects.select_for_update().get(pk=usuario.pk)

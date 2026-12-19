@@ -1,5 +1,7 @@
 from django.core.cache import cache
 
+from auditoria.contexto import autoria
+
 from .cenarios import SENHA, CenarioMunicipal
 from .models import Cidadao, Usuario
 
@@ -46,11 +48,13 @@ class TestesCadastro(CenarioMunicipal):
             dados["results"],
             [{"id": self.aparecida.pk, "municipio": "Aparecida de Goiânia", "uf": "GO"}],
         )
-        Usuario.objects.filter(pk=self.goiania.pk).update(is_active=False)
+        with autoria(self.admin.pk):
+            Usuario.objects.filter(pk=self.goiania.pk).update(is_active=False)
         self.assertEqual(self.client.get("/api/v1/municipios/").data["count"], 1)
 
     def test_cadastro_invalido_sem_registros_parciais(self):
-        Usuario.objects.filter(pk=self.goiania.pk).update(is_active=False)
+        with autoria(self.admin.pk):
+            Usuario.objects.filter(pk=self.goiania.pk).update(is_active=False)
         for dados in (
             {"email": " ANA@EXAMPLE.ORG "},
             {"senha": "12345678"},
@@ -80,7 +84,8 @@ class TestesCadastro(CenarioMunicipal):
                 self.client.patch(CONTA, {campo: self.bia.pk}, format="json").status_code, 400
             )
         self.assertEqual(self.client.patch(f"/api/v1/cidadaos/{self.bia.pk}/", {}).status_code, 404)
-        Usuario.objects.filter(pk=self.goiania.pk).update(is_active=False)
+        with autoria(self.admin.pk):
+            Usuario.objects.filter(pk=self.goiania.pk).update(is_active=False)
         invalida = {"nome": "Alterado", "prefeitura_id": self.goiania.pk}
         self.assertEqual(self.client.patch(CONTA, invalida, format="json").status_code, 400)
         self.assertEqual(self.client.get(CONTA).data["nome"], "Ana")

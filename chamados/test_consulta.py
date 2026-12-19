@@ -4,6 +4,8 @@ from django.db import connection
 from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 
+from auditoria.contexto import autoria
+
 from .cenarios import CenarioChamados
 from .consultas import visiveis_para
 from .models import Chamado
@@ -96,7 +98,8 @@ class TestesConsulta(CenarioChamados):
             self.client.get(ROTA)
         for _ in range(4):
             self.abrir()
-        Chamado.objects.update(criado_em=self.publico.criado_em)
+        with autoria(self.admin.pk):
+            Chamado.objects.update(criado_em=self.publico.criado_em)
         with CaptureQueriesContext(connection) as varias:
             dados = self.client.get(ROTA).data
         self.assertEqual(len(poucas), len(varias))

@@ -10,6 +10,8 @@ from django.db import IntegrityError, connection, transaction
 from django.db.models.deletion import ProtectedError
 from django.test import TransactionTestCase, override_settings
 
+from auditoria.contexto import autoria
+
 from .cenarios import HASH_DE_TESTE, SENHA, CenarioMunicipal, carregar
 from .models import Administrador, Cidadao, Prefeitura, Secretaria, Usuario
 from .servicos import associar_perfil, criar_conta, perfil_de
@@ -90,7 +92,8 @@ class TestesConcorrenciaPerfis(TransactionTestCase):
                 usuario = Usuario.objects.get(pk=conta.pk)
                 barreira.wait()
                 dados = {"municipio": "Cidade", "uf": "GO"} if modelo is Prefeitura else {}
-                associar_perfil(usuario, modelo, **dados)
+                with autoria(usuario.pk):
+                    associar_perfil(usuario, modelo, **dados)
                 return True
             except ValidationError:
                 return False

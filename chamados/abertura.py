@@ -1,6 +1,6 @@
 from django.core.exceptions import PermissionDenied, ValidationError
-from django.db import transaction
 
+from auditoria.contexto import servico
 from contas.models import Cidadao
 from contas.servicos import perfil_de
 
@@ -13,7 +13,7 @@ def municipio_de_abertura(cidadao):
     return cidadao.prefeitura_id
 
 
-@transaction.atomic
+@servico
 def abrir_chamado(usuario, *, titulo, descricao, categoria_id, publico, localizacao):
     autor = perfil_de(usuario)
     if not isinstance(autor, Cidadao):

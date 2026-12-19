@@ -4,6 +4,9 @@ from django.core.cache import cache
 from django.test import override_settings
 from google.auth.exceptions import GoogleAuthError
 
+from auditoria.contexto import autoria
+from auditoria.models import Auditoria
+
 from .cenarios import CenarioMunicipal
 from .models import Usuario
 
@@ -31,10 +34,17 @@ class TestesGoogle(CenarioMunicipal):
         self.assertEqual(self.entrar(prefeitura_id=self.goiania.pk).status_code, 200)
         self.assertEqual(self.entrar().status_code, 200)
         usuario = Usuario.objects.get(google_sub="AbC")
+        self.assertEqual(
+            Auditoria.objects.filter(
+                usuario=usuario, entidade_tipo="cidadao", entidade_id=str(usuario.pk)
+            ).count(),
+            1,
+        )
         self.assertFalse(usuario.has_usable_password())
         self.assertEqual(usuario.cidadao.prefeitura_id, self.aparecida.pk)
         usuario.is_active = False
-        usuario.save()
+        with autoria(self.admin.pk):
+            usuario.save()
         self.assertEqual(self.entrar().status_code, 401)
 
     def test_provedor_recusa(self):

@@ -9,6 +9,8 @@ from django.core.validators import RegexValidator
 from django.db import models, transaction
 from django.db.models.functions import Lower, Trim
 
+from auditoria.contexto import nova_conta
+
 
 class GerenciadorUsuario(BaseUserManager):
     @classmethod
@@ -47,7 +49,10 @@ class GerenciadorUsuario(BaseUserManager):
             usuario.set_password(senha)
 
         usuario.full_clean()
-        usuario.save(using=self._db, force_insert=True)
+        with nova_conta() as chave:
+            if chave is not None:
+                usuario.pk = chave
+            usuario.save(using=self._db, force_insert=True)
         return usuario
 
 
