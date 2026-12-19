@@ -1,6 +1,11 @@
 from datetime import UTC, datetime
 
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
+
 from auditoria.contexto import autoria
+from contas.cenarios import SENHA
+from contas.models import Usuario
 
 from .cenarios import CenarioChamados
 from .encaminhamento import atribuir_categoria
@@ -51,3 +56,51 @@ class TestesIndicadores(CenarioChamados):
         self.assertEqual(self.client.get(self.rota, self.periodo).data["total"], 0)
         for extra in [{"inicio": "2027-01-01"}, {"prefeitura_id": 1}, {"fim": "erro"}]:
             self.assertEqual(self.client.get(self.rota, self.periodo | extra).status_code, 400)
+
+    def test_plataforma(self):
+        rota = "/api/v1/indicadores/plataforma/"
+        detalhe = f"/api/v1/indicadores/municipios/{self.aparecida.pk}/"
+        for conta in [self.ana, self.aparecida, self.obras]:
+            self.conectar(conta)
+            for url in [rota, detalhe]:
+                self.assertEqual(self.client.get(url, self.periodo).status_code, 403)
+        for autor in [self.ana] * 4 + [self.caio] * 2:
+            self.abrir(autor, publico=False)
+        with autoria(self.admin.pk):
+            Chamado.objects.update(criado_em=datetime(2026, 12, 5, tzinfo=UTC))
+        fora = self.abrir()
+        with autoria(self.admin.pk):
+            Chamado.objects.filter(pk=fora.pk).update(criado_em=datetime(2025, 1, 1, tzinfo=UTC))
+        self.conectar(self.aparecida)
+        local = self.client.get(self.rota, self.periodo).data
+        self.conectar(self.admin)
+        self.assertEqual(self.client.get(detalhe, self.periodo).data, local)
+        with autoria(self.admin.pk):
+            Usuario.objects.filter(pk=self.aparecida.pk).update(is_active=False)
+        for i in range(10):
+            dados = dict(
+                nome="Cidade",
+                email=f"cidade{i}@example.org",
+                municipio=f"Cidade {i}",
+                uf="GO",
+                senha=SENHA,
+            )
+            self.assertEqual(
+                self.client.post("/api/v1/prefeituras/", dados, format="json").status_code, 201
+            )
+            if i in (0, 9):
+                with CaptureQueriesContext(connection) as consultas:
+                    resultado = self.client.get(rota, self.periodo).data
+                if i == 0:
+                    numero = len(consultas)
+                    self.assertEqual(resultado["total_prefeituras"], 3)
+                    self.assertEqual(sorted(c["total"] for c in resultado["results"]), [0, 2, 4])
+                    self.assertFalse(
+                        next(c["ativa"] for c in resultado["results"] if c["total"] == 4)
+                    )
+                else:
+                    self.assertEqual(len(consultas), numero)
+                self.assertEqual(resultado["total_chamados"], 6)
+        self.assertEqual(
+            self.client.get(rota, self.periodo | {"tamanho": 1}).data["total_chamados"], 6
+        )
