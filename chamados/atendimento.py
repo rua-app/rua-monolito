@@ -5,6 +5,7 @@ from rest_framework.exceptions import APIException
 from auditoria.contexto import servico
 from contas.models import Prefeitura, Secretaria
 from contas.servicos import perfil_de
+from notificacoes.servicos import notificar
 
 from .consultas import visiveis_para
 from .models import Etapa, StatusChamado
@@ -40,7 +41,9 @@ def registrar_etapa(usuario, chamado_id, descricao):
     if not descricao:
         raise ValidationError({"descricao": "Informe a descrição da etapa."})
     chamado = chamado_para_atendimento(usuario, chamado_id)
-    return Etapa.objects.create(chamado=chamado, autor=usuario, descricao=descricao)
+    etapa = Etapa.objects.create(chamado=chamado, autor=usuario, descricao=descricao)
+    notificar(chamado, "Nova etapa publicada no chamado.")
+    return etapa
 
 
 @servico
@@ -50,4 +53,5 @@ def alterar_status(usuario, chamado_id, status):
         raise ConflitoDeStatus()
     chamado.status = status
     chamado.save(update_fields=["status"])
+    notificar(chamado, "O status do chamado mudou.")
     return chamado
