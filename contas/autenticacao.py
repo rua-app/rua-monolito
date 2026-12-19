@@ -10,7 +10,7 @@ from django.views.decorators.debug import sensitive_variables
 from rest_framework.authentication import BaseAuthentication, get_authorization_header
 from rest_framework.exceptions import AuthenticationFailed
 
-from .models import Renovacao, Usuario
+from .models import Renovacao, Secretaria, Usuario
 from .servicos import perfil_de
 
 CREDENCIAL_INVALIDA = "Credencial inválida ou expirada."
@@ -19,12 +19,17 @@ ENTRADA_INVALIDA = "E-mail ou senha inválidos."
 
 def contas_com_perfil():
     return Usuario.objects.select_related(
-        "administrador", "prefeitura", "cidadao__prefeitura", "secretaria__prefeitura"
+        "administrador", "prefeitura", "cidadao__prefeitura", "secretaria__prefeitura__usuario"
     )
 
 
 def pode_entrar(usuario):
-    return usuario.is_active and perfil_de(usuario) is not None
+    perfil = perfil_de(usuario)
+    return (
+        usuario.is_active
+        and perfil is not None
+        and (not isinstance(perfil, Secretaria) or perfil.prefeitura.usuario.is_active)
+    )
 
 
 @sensitive_variables()
