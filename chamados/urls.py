@@ -1,8 +1,9 @@
 from django.urls import path
 
-from . import catalogo, views
+from . import catalogo, indicadores, views
 
 urlpatterns = [
+    path("indicadores/municipio/", indicadores.Municipais.as_view()),
     path("categorias/<int:pk>/", catalogo.EdicaoCategoria.as_view()),
     path(
         "prefeituras/<int:cidade>/categorias/<int:categoria>/responsavel/",
