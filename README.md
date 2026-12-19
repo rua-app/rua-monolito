@@ -364,3 +364,12 @@ do Google. A primeira entrada exige e-mail verificado e residência ativa.
 O identificador verificado distingue maiúsculas. Entradas seguintes ignoram
 a cidade enviada e retornam acesso e renovacao. Não há vínculo automático
 por e-mail com contas existentes. A suíte simula o provedor.
+
+## Indicadores municipais
+
+A prefeitura consulta `GET /api/v1/indicadores/municipio/?inicio=2026-12-01&fim=2026-12-31`.
+As duas datas são obrigatórias e inclusivas em America/Sao_Paulo.
+O painel conta chamados públicos e privados pela data de criação e apresenta
+total, por_dia, por_categoria e por_bairro. Bairros ausentes entram em
+“Não informado”. Para repetir o marco com administração, fotos, Google
+simulado e painel, execute `uv run --locked python manage.py test contas anexos chamados`.
