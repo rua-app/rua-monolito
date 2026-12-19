@@ -407,3 +407,9 @@ Apenas administrador de negócio. Use `?inicio=2026-12-01&fim=2026-12-31` nas du
 
 - `GET /api/v1/indicadores/plataforma/` retorna total_prefeituras (cadastro completo), total_chamados no período e results paginados por UF, município e ID. Cada item contém id, municipio, uf, ativa e total, inclusive zero. Os totais independem da página.
 - `GET /api/v1/indicadores/municipios/{id}/` retorna total e agrupamentos por dia, categoria e bairro, inclusive para prefeitura inativa. O administrador continua sem acesso individual.
+
+### Acompanhamento
+
+O cidadão usa `PUT /api/v1/chamados/{id}/acompanhamento/` para seguir um chamado público da cidade atual e DELETE na mesma URL para deixar de seguir. Ambos retornam 204, mesmo em repetições. Outra cidade ou registro privado retorna 404. O vínculo único permanece após desativação, auditado por cidadão e chamado nessa ordem.
+
+`GET /api/v1/chamados/?acompanhados=true` pagina os vínculos ativos ainda visíveis. O filtro `meus=true` consulta autoria independentemente da inscrição. Juntos, os filtros retornam a interseção.
