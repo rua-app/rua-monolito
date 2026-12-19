@@ -173,3 +173,31 @@ Os logins abaixo usam o sufixo `@example.org`. A conta `admin` administra a
 plataforma. Em Aparecida de Goiânia (GO), use `aparecida`, `obras`, `limpeza`,
 `ana` e `bia`. Em Goiânia (GO), use `goiania`, `vias` e `caio`. A carga não
 habilita depuração nas demais execuções.
+
+## Sessões no celular
+
+Use HTTPS fora do ambiente local. As rotas abaixo são relativas a
+`/api/v1/`. Envie JSON e guarde as credenciais no armazenamento seguro do
+dispositivo. Não as coloque em URLs ou logs.
+
+| Método e rota | Corpo ou cabeçalho | Sucesso |
+|---|---|---|
+| POST `autenticacao/entrar/` | `{"email":"ana@example.org","senha":"<senha da demonstração>"}` | 200 com `acesso` e `renovacao` |
+| GET `contas/eu/` | `Authorization: Bearer <acesso>` | 200 com id, nome, email, perfil e prefeitura ou null |
+| POST `autenticacao/renovar/` | `{"renovacao":"<valor atual>"}` | 200 com novo par |
+| POST `autenticacao/sair/` | `{"renovacao":"<valor atual>"}` | 204 sem corpo |
+
+O [PyJWT](https://pyjwt.readthedocs.io/en/stable/api.html) assina os JWT com
+HS256. Use uma `SECRET_KEY` aleatória com pelo menos 32 bytes. O prazo padrão
+do acesso é de 15 minutos (`ACESSO_MINUTOS`) e o da renovação é de sete dias
+(`RENOVACAO_DIAS`). Cada renovação consome o identificador anterior e reinicia
+o prazo. O banco armazena só o identificador da renovação, o usuário e a
+expiração. A saída impede reutilizar aquela renovação. Descarte ambos os
+tokens no celular. Um acesso emitido continua válido até vencer, sujeito a
+nova consulta à conta ativa e ao perfil em cada requisição.
+
+Credenciais inválidas retornam 401 com `{"erro":"E-mail ou senha inválidos."}`
+na entrada. Dados malformados retornam 400 com `erro` e `campos`. A entrada
+limita dez tentativas por minuto por endereço remoto e responde 429 no
+excesso. O cache padrão é local a cada processo. Em implantação com múltiplas
+instâncias, configure cache compartilhado e limites no proxy confiável.

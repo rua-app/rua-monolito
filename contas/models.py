@@ -1,3 +1,5 @@
+import uuid
+
 from django.contrib.auth.base_user import AbstractBaseUser, BaseUserManager
 from django.contrib.auth.hashers import identify_hasher
 from django.contrib.auth.models import PermissionsMixin
@@ -168,3 +170,14 @@ class Cidadao(Perfil):
 
 
 PERFIS = (Cidadao, Administrador, Prefeitura, Secretaria)
+
+
+class Renovacao(models.Model):
+    """Somente o identificador de uso único, nunca a credencial."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    usuario = models.ForeignKey(Usuario, on_delete=models.CASCADE)
+    expira_em = models.DateTimeField(db_index=True)
+
+    class Meta:
+        db_table = "renovacao"

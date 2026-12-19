@@ -67,6 +67,24 @@ USE_TZ = True
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": ["contas.autenticacao.AutenticacaoJWT"],
+    "EXCEPTION_HANDLER": "configuracao.api.tratar_excecao",
+    "NUM_PROXIES": 0,
+    "DEFAULT_THROTTLE_RATES": {"entrada": "10/min"},
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
 }
+
+
+def inteiro_positivo(nome, padrao):
+    try:
+        valor = int(os.getenv(nome, padrao))
+        if valor > 0:
+            return valor
+    except ValueError:
+        pass
+    raise ImproperlyConfigured(f"Informe um inteiro positivo em {nome}.")
+
+
+ACESSO_MINUTOS = inteiro_positivo("ACESSO_MINUTOS", 15)
+RENOVACAO_DIAS = inteiro_positivo("RENOVACAO_DIAS", 7)
