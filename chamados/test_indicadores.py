@@ -1,5 +1,7 @@
 from datetime import UTC, datetime
 
+from auditoria.contexto import autoria
+
 from .cenarios import CenarioChamados
 from .encaminhamento import atribuir_categoria
 from .models import Categoria, Chamado
@@ -10,8 +12,10 @@ class TestesIndicadores(CenarioChamados):
     periodo = {"inicio": "2026-12-01", "fim": "2026-12-31"}
 
     def test_somas_e_meia_noite(self):
-        terceira = Categoria.objects.create(nome="Sinalização")
-        atribuir_categoria(self.aparecida.pk, terceira.pk, self.obras.pk)
+        with autoria(self.admin.pk):
+            terceira = Categoria.objects.create(nome="Sinalização")
+        with autoria(self.admin.pk):
+            atribuir_categoria(self.aparecida.pk, terceira.pk, self.obras.pk)
         for i, categoria in enumerate([terceira, self.residuos, self.pavimentacao, terceira]):
             local = {"endereco": "Rua A"}
             if i:
@@ -22,12 +26,15 @@ class TestesIndicadores(CenarioChamados):
                 if i < 3
                 else datetime(2027, 1, 1, 2, 59, 59, tzinfo=UTC)
             )
-            Chamado.objects.filter(pk=chamado.pk).update(criado_em=data)
+            with autoria(self.admin.pk):
+                Chamado.objects.filter(pk=chamado.pk).update(criado_em=data)
         for _ in range(2):
             self.abrir(self.caio)
-        Chamado.objects.filter(cidadao_id=self.caio.pk).update(criado_em=data)
+        with autoria(self.admin.pk):
+            Chamado.objects.filter(cidadao_id=self.caio.pk).update(criado_em=data)
         fora = self.abrir()
-        Chamado.objects.filter(pk=fora.pk).update(criado_em=datetime(2027, 1, 1, 3, tzinfo=UTC))
+        with autoria(self.admin.pk):
+            Chamado.objects.filter(pk=fora.pk).update(criado_em=datetime(2027, 1, 1, 3, tzinfo=UTC))
         self.conectar(self.aparecida)
         dados = self.client.get(self.rota, self.periodo).data
         self.assertEqual(dados["total"], 4)

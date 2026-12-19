@@ -1,8 +1,8 @@
 from django.core.exceptions import PermissionDenied, ValidationError
-from django.db import transaction
 from django.shortcuts import get_object_or_404
 from rest_framework.exceptions import APIException
 
+from auditoria.contexto import servico
 from contas.models import Prefeitura, Secretaria
 from contas.servicos import perfil_de
 
@@ -34,7 +34,7 @@ def chamado_para_atendimento(usuario, chamado_id):
     return chamado
 
 
-@transaction.atomic
+@servico
 def registrar_etapa(usuario, chamado_id, descricao):
     descricao = descricao.strip()
     if not descricao:
@@ -43,7 +43,7 @@ def registrar_etapa(usuario, chamado_id, descricao):
     return Etapa.objects.create(chamado=chamado, autor=usuario, descricao=descricao)
 
 
-@transaction.atomic
+@servico
 def alterar_status(usuario, chamado_id, status):
     chamado = chamado_para_atendimento(usuario, chamado_id)
     if PROXIMO_STATUS.get(chamado.status) != status:

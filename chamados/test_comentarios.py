@@ -1,3 +1,5 @@
+from auditoria.contexto import autoria
+
 from .cenarios import CenarioChamados
 from .models import Comentario
 
@@ -16,7 +18,8 @@ class TestesComentarios(CenarioChamados):
             resposta = self.enviar()
             self.assertEqual(resposta.status_code, 201)
             self.assertEqual(set(resposta.data), {"texto", "id", "criado_em"})
-        Comentario.objects.update(criado_em=self.chamado.criado_em)
+        with autoria(self.admin.pk):
+            Comentario.objects.update(criado_em=self.chamado.criado_em)
         pagina = self.client.get(self.rota, {"tamanho": 1, "page": 2}).data
         self.assertEqual(pagina["count"], 2)
         self.assertEqual(pagina["results"][0]["id"], resposta.data["id"])

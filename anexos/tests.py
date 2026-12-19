@@ -7,6 +7,7 @@ from django.db import IntegrityError, transaction
 from django.test import override_settings
 from PIL import Image
 
+from auditoria.contexto import autoria
 from chamados.cenarios import CenarioChamados
 from chamados.models import Etapa
 
@@ -19,9 +20,10 @@ class TestesImagens(CenarioChamados):
         self.enterContext(override_settings(MEDIA_ROOT=self.pasta))
         self.chamado = self.abrir()
         self.rota = f"/api/v1/chamados/{self.chamado.pk}/imagens/"
-        self.etapa = Etapa.objects.create(
-            chamado=self.chamado, autor=self.obras, descricao="Vistoria"
-        )
+        with autoria(self.obras.pk):
+            self.etapa = Etapa.objects.create(
+                chamado=self.chamado, autor=self.obras, descricao="Vistoria"
+            )
         self.equipe = f"/api/v1/etapas/{self.etapa.pk}/imagens/"
 
     def enviar(self, rota=None, mime="image/png", conteudo=None):

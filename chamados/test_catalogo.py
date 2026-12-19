@@ -2,6 +2,8 @@ from unittest.mock import patch
 
 from django.core.exceptions import ValidationError
 
+from auditoria.contexto import autoria
+
 from .cenarios import CenarioChamados
 from .models import SecretariaCategoria
 
@@ -60,7 +62,8 @@ class TestesCatalogo(CenarioChamados):
             self.assertEqual(self.definir(self.limpeza).status_code, 400)
         self.assertEqual(self.definir(self.vias).status_code, 400)
         self.limpeza.is_active = False
-        self.limpeza.save()
+        with autoria(self.admin.pk):
+            self.limpeza.save()
         self.assertEqual(self.definir(self.limpeza).status_code, 400)
         self.assertEqual(self.client.get(self.rota).data["secretaria_id"], self.obras.pk)
         self.conectar(self.goiania)

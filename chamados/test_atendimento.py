@@ -5,6 +5,7 @@ from django.db import connection
 from django.test import TransactionTestCase, override_settings
 from rest_framework.test import APIClient
 
+from auditoria.contexto import autoria
 from contas.autenticacao import emitir
 from contas.cenarios import HASH_DE_TESTE, carregar
 from contas.models import Usuario
@@ -89,7 +90,8 @@ class TestesAtendimento(CenarioChamados):
             self.assertEqual(self.client.post(self.etapas, dados, format="json").status_code, 400)
         primeira = self.registrar("Primeira").data
         segunda = self.registrar("Segunda").data
-        Etapa.objects.update(criado_em=self.chamado.criado_em)
+        with autoria(self.admin.pk):
+            Etapa.objects.update(criado_em=self.chamado.criado_em)
         self.conectar(self.bia)
         etapas = self.client.get(self.etapas).data["results"]
         self.assertEqual([e["id"] for e in etapas], [primeira["id"], segunda["id"]])
