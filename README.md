@@ -324,3 +324,14 @@ Os limites propostos por arquivo são 5 MiB (`IMAGEM_BYTES=5242880`) e
 12 milhões de pixels (`IMAGEM_PIXELS=12000000`). Cada chamado ou etapa
 aceita cinco fotos (`IMAGENS_POR_ORIGEM=5`). Limite também o tamanho da
 requisição no proxy, considerando o envelope multipart.
+
+## Prefeituras
+
+Execute `uv run --locked python manage.py criar_administrador` em terminal
+privado. Informe nome, e-mail e senha com confirmação. Repetir o comando
+preserva a conta. O administrador de negócio usa GET e POST em
+`/api/v1/prefeituras/` com nome, email, senha, municipio e uf na criação.
+Use GET ou PATCH em `/api/v1/prefeituras/3/`. Edite apenas nome, email e
+ativo. Enviar `{"ativo":false}` suspende a prefeitura e suas equipes,
+inclusive em sessões abertas. Cidadãos mantêm acesso ao histórico pela RN001.
+Reativar com `{"ativo":true}` permite novamente o uso de tokens ainda válidos.
