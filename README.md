@@ -353,3 +353,14 @@ diagnosticar falta de cobertura, a prefeitura ou o administrador consulta
 falso, confira a ativação da categoria e use PUT com `{"secretaria_id":7}`
 para atribuir uma equipe ativa local. DELETE remove a associação. A mudança
 vale para novos chamados e preserva a equipe dos antigos.
+
+## Login Google
+
+Configure `GOOGLE_CLIENT_IDS` com os IDs de cliente autorizados, separados
+por vírgulas. A lista vazia bloqueia a entrada. Em HTTPS, envie
+`POST /api/v1/autenticacao/google/` com
+`{"token_identidade":"<ID_TOKEN>","prefeitura_id":2}`. Use um ID token
+do Google. A primeira entrada exige e-mail verificado e residência ativa.
+O identificador verificado distingue maiúsculas. Entradas seguintes ignoram
+a cidade enviada e retornam acesso e renovacao. Não há vínculo automático
+por e-mail com contas existentes. A suíte simula o provedor.
