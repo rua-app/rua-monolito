@@ -308,3 +308,19 @@ incompatível com o estado atual recebe 409. Recarregue o detalhe antes de
 tentar outra ação. Somente a prefeitura local e a secretaria responsável
 registram atendimentos. A linha do tempo é paginada da etapa mais antiga
 para a mais recente, com desempate pelo ID.
+
+## Fotos privadas
+
+Com o token do autor, envie um POST multipart para
+`/api/v1/chamados/9/imagens/`. A equipe responsável usa
+`/api/v1/etapas/3/imagens/`. Envie um campo `arquivo` JPEG ou PNG estático
+por vez e, opcionalmente, `legenda` com até 255 caracteres. A resposta 201
+inclui o ID para consultar `GET /api/v1/imagens/8/` com autenticação.
+A API confere a residência atual e devolve JPEG sem metadados de origem.
+Em caso de 503, tente novamente sem recriar o chamado.
+
+Mantenha `midia_privada/` em volume persistente fora das rotas públicas.
+Os limites propostos por arquivo são 5 MiB (`IMAGEM_BYTES=5242880`) e
+12 milhões de pixels (`IMAGEM_PIXELS=12000000`). Cada chamado ou etapa
+aceita cinco fotos (`IMAGENS_POR_ORIGEM=5`). Limite também o tamanho da
+requisição no proxy, considerando o envelope multipart.

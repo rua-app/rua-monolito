@@ -26,6 +26,7 @@ INSTALLED_APPS = [
     "rest_framework",
     "contas",
     "chamados",
+    "anexos",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
@@ -89,3 +90,8 @@ def inteiro_positivo(nome, padrao):
 
 ACESSO_MINUTOS = inteiro_positivo("ACESSO_MINUTOS", 15)
 RENOVACAO_DIAS = inteiro_positivo("RENOVACAO_DIAS", 7)
+
+MEDIA_ROOT = BASE_DIR / "midia_privada"
+IMAGEM_BYTES = inteiro_positivo("IMAGEM_BYTES", 5242880)
+IMAGEM_PIXELS = inteiro_positivo("IMAGEM_PIXELS", 12000000)
+IMAGENS_POR_ORIGEM = inteiro_positivo("IMAGENS_POR_ORIGEM", 5)

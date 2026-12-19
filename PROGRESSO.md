@@ -26,8 +26,8 @@ Substitua os traços pelo SHA curto da base e pela evidência concisa dos testes
 | 05 | `rua-05-encaminhamento` | `rua-04-cadastro-cidadao` | Validada | `3cb7db0` | 41 testes OK. Cobertura por cidade, ambiguidade e concorrência entre duas conexões. | https://github.com/rua-app/rua-monolito/pull/5 |
 | 06 | `rua-06-abertura-chamado` | `rua-05-encaminhamento` | Validada | `7557fad` | 47 testes OK. CEP, limites geográficos, rollback e destino histórico. | https://github.com/rua-app/rua-monolito/pull/6 |
 | 07 | `rua-07-consulta-chamados` | `rua-06-abertura-chamado` | Validada | `640f509` | 52 testes OK. Matriz RN001, troca de cidade, filtros, páginas e número constante de consultas. | https://github.com/rua-app/rua-monolito/pull/7 |
-| 08 | `rua-08-atendimento` | `rua-07-consulta-chamados` | Validada | `1c6ab88` | 57 testes OK. Fluxo em duas cidades por HTTP, linha do tempo e disputa 200/409. | A publicar |
-| 09 | `rua-09-fotos` | `rua-08-atendimento` | Pendente | — | — | A conferir |
+| 08 | `rua-08-atendimento` | `rua-07-consulta-chamados` | Validada | `1c6ab88` | 57 testes OK. Fluxo em duas cidades por HTTP, linha do tempo e disputa 200/409. | https://github.com/rua-app/rua-monolito/pull/8 |
+| 09 | `rua-09-fotos` | `rua-08-atendimento` | Validada | `8662dd6` | 61 testes OK. Fotos, RN001, limites, exclusividade, falhas e nova tentativa. | A publicar |
 | 10 | `rua-10-prefeituras` | `rua-09-fotos` | Pendente | — | — | A conferir |
 | 11 | `rua-11-secretarias` | `rua-10-prefeituras` | Pendente | — | — | A conferir |
 | 12 | `rua-12-gestao-categorias` | `rua-11-secretarias` | Pendente | — | — | A conferir |
