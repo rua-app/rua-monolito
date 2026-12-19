@@ -37,8 +37,8 @@ Substitua os traços pelo SHA curto da base e pela evidência concisa dos testes
 | 16 | `rua-16-auditoria` | `rua-15-comentarios` | Validada | `b9c668c` | 83 testes OK. Gatilhos 12 → 0 → 12 em banco descartável. Autoria, lote, rollback e concorrência. | https://github.com/rua-app/rua-monolito/pull/16 |
 | 17 | `rua-17-indicadores-gerais` | `rua-16-auditoria` | Validada | `9fe09ba` | 84 testes OK. Totais 4, 2 e 0, inativas, paginação e consultas constantes. | https://github.com/rua-app/rua-monolito/pull/17 |
 | 18 | `rua-18-acompanhamento` | `rua-17-indicadores-gerais` | Validada | `d8d1c50` | 86 testes OK. PUT concorrente, RN001 e gatilhos 13 → 12 → 13. | https://github.com/rua-app/rua-monolito/pull/18 |
-| 19 | `rua-19-notificacoes` | `rua-18-acompanhamento` | Validada | `2763e6a` | 90 testes OK. Destinatários, rollback, e-mail em memória, gatilhos 14 → 13 → 14. | A publicar |
-| 20 | `rua-20-pontos-mapa` | `rua-19-notificacoes` | Pendente | — | — | A conferir |
+| 19 | `rua-19-notificacoes` | `rua-18-acompanhamento` | Validada | `2763e6a` | 90 testes OK. Destinatários, rollback, e-mail em memória, gatilhos 14 → 13 → 14. | https://github.com/rua-app/rua-monolito/pull/19 |
+| 20 | `rua-20-pontos-mapa` | `rua-19-notificacoes` | Validada | `42752ba` | 93 testes OK. Mapa, limites, RN001 e fluxo completo com troca de residência. | A publicar |
 
 ## Conferência das pontas locais
 
