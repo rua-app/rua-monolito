@@ -4,7 +4,7 @@ from rest_framework import serializers
 
 from configuracao.api import EntradaEstrita, Identificador
 
-from .models import Localizacao
+from .models import Localizacao, StatusChamado
 
 
 class CategoriaSaida(serializers.Serializer):
@@ -60,7 +60,7 @@ class FiltrosChamado(Periodo):
     meus = serializers.BooleanField(required=False)
     categoria = Identificador(required=False)
     secretaria = Identificador(required=False)
-    status = serializers.ChoiceField(choices=["EM_ANALISE"], required=False)
+    status = serializers.ChoiceField(choices=StatusChamado.choices, required=False)
 
 
 class ResumoChamado(AberturaSaida):
@@ -80,3 +80,18 @@ class LocalizacaoSaida(serializers.ModelSerializer):
 class DetalheChamado(ResumoChamado):
     descricao = serializers.CharField()
     localizacao = LocalizacaoSaida()
+
+
+class EtapaEntrada(EntradaEstrita):
+    descricao = serializers.CharField()
+
+
+class EtapaSaida(serializers.Serializer):
+    id = serializers.IntegerField()
+    descricao = serializers.CharField()
+    criado_em = serializers.DateTimeField()
+    orgao = serializers.CharField(source="autor.nome")
+
+
+class StatusEntrada(EntradaEstrita):
+    status = serializers.ChoiceField(choices=StatusChamado.choices)
