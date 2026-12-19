@@ -1,7 +1,7 @@
 from django.db import models
 from django.db.models.functions import Lower
 
-from contas.models import Cidadao, Secretaria
+from contas.models import Cidadao, Secretaria, Usuario
 
 
 class Categoria(models.Model):
@@ -56,11 +56,19 @@ class Localizacao(models.Model):
         ]
 
 
+class StatusChamado(models.TextChoices):
+    EM_ANALISE = "EM_ANALISE", "Em análise"
+    ABERTO = "ABERTO", "Aberto"
+    FECHADO = "FECHADO", "Fechado"
+
+
 class Chamado(models.Model):
     titulo = models.CharField(max_length=160)
     descricao = models.TextField()
     publico = models.BooleanField()
-    status = models.CharField(max_length=15, default="EM_ANALISE")
+    status = models.CharField(
+        max_length=15, choices=StatusChamado, default=StatusChamado.EM_ANALISE
+    )
     criado_em = models.DateTimeField(auto_now_add=True)
     cidadao = models.ForeignKey(Cidadao, on_delete=models.PROTECT, related_name="chamados")
     categoria = models.ForeignKey(Categoria, on_delete=models.PROTECT, related_name="chamados")
@@ -69,3 +77,19 @@ class Chamado(models.Model):
 
     class Meta:
         db_table = "chamado"
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(status__in=StatusChamado.values), name="chamado_status_valido"
+            )
+        ]
+
+
+class Etapa(models.Model):
+    chamado = models.ForeignKey(Chamado, on_delete=models.PROTECT, related_name="etapas")
+    autor = models.ForeignKey(Usuario, on_delete=models.PROTECT, related_name="etapas")
+    descricao = models.TextField()
+    criado_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "etapa"
+        ordering = ["criado_em", "id"]

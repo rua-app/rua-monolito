@@ -279,3 +279,32 @@ disponíveis são `categoria` e `secretaria` por ID, `inicio` e `fim` em
 AAAA-MM-DD. As duas datas incluem o dia completo em America/Sao_Paulo.
 O detalhe `GET /api/v1/chamados/9/` inclui descrição e localização e omite
 a identificação do cidadão. Fora do escopo ou sem registro, retorna 404.
+
+## Demonstrar o atendimento de ponta a ponta
+
+Carregue a demonstração e autentique cada conta indicada com o sufixo
+`@example.org`. Use o token de acesso correspondente em cada passo. Todas
+as rotas estão sob `/api/v1/`. Troque `{id}` pelo identificador recebido.
+
+1. Como `ana`, consulte `GET categorias/`, escolha Pavimentação e abra
+   “Buraco na pista” com o exemplo anterior em `POST chamados/`. Confira
+   `EM_ANALISE`.
+2. Como `caio` em Goiânia, consulte `GET chamados/{id}/`. Espere 404.
+   Como `bia` em Aparecida, o chamado público está disponível.
+3. Como `obras`, faça `PATCH chamados/{id}/status/` com
+   `{"status":"ABERTO"}`. Depois envie `POST chamados/{id}/etapas/`
+   com `{"descricao":"Vistoria realizada"}`. A etapa retorna 201 e
+   mantém o status. Consulte a linha do tempo em `GET chamados/{id}/etapas/`
+   ou a etapa em `GET etapas/{id_da_etapa}/`.
+4. Como `aparecida`, envie `{"status":"FECHADO"}` à mesma rota de status.
+   Confira a situação final com o acesso de Ana.
+5. Como Ana, consulte `GET municipios/?busca=Goiânia` e use o ID de
+   Goiânia em `PATCH contas/eu/`. Agora o detalhe, as etapas e o link
+   individual de etapa retornam 404 para Ana. A prefeitura de Aparecida
+   mantém o acesso. Para repetir o cenário, restaure a residência de Ana.
+
+A sequência proposta é `EM_ANALISE → ABERTO → FECHADO`. Uma transição
+incompatível com o estado atual recebe 409. Recarregue o detalhe antes de
+tentar outra ação. Somente a prefeitura local e a secretaria responsável
+registram atendimentos. A linha do tempo é paginada da etapa mais antiga
+para a mais recente, com desempate pelo ID.
