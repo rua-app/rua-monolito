@@ -4,6 +4,8 @@ from unittest.mock import patch
 from django.core.management import call_command
 from django.test import TestCase, override_settings
 
+from auditoria.contexto import autoria
+from auditoria.models import Auditoria
 from chamados.cenarios import CenarioChamados
 
 from .cenarios import HASH_DE_TESTE, SENHA
@@ -22,6 +24,7 @@ class PrimeiroAdministrador(TestCase):
             anterior = Usuario.objects.get().password
             call_command("criar_administrador", stdout=saida)
         self.assertNotIn(SENHA, saida.getvalue())
+        self.assertEqual(Auditoria.objects.filter(usuario=Usuario.objects.get()).count(), 2)
         self.assertEqual(Administrador.objects.get().usuario.password, anterior)
         self.assertFalse(Usuario.objects.get().is_staff)
 
@@ -78,6 +81,7 @@ class GestaoMunicipal(CenarioChamados):
         for usuario in [self.ana, self.obras, self.aparecida]:
             self.conectar(usuario)
             self.assertEqual(self.client.get(self.rota).status_code, 403)
-        Usuario.objects.filter(pk=self.admin.pk).update(is_staff=True)
+        with autoria(self.admin.pk):
+            Usuario.objects.filter(pk=self.admin.pk).update(is_staff=True)
         self.conectar(self.admin)
         self.assertEqual(self.client.get(self.rota).status_code, 401)

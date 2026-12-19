@@ -3,6 +3,8 @@ from unittest.mock import patch
 from django.db import IntegrityError, transaction
 from django.db.models.deletion import ProtectedError
 
+from auditoria.contexto import autoria
+
 from .cenarios import CenarioChamados
 from .encaminhamento import atribuir_categoria
 from .models import Chamado, Localizacao, SecretariaCategoria
@@ -99,8 +101,9 @@ class TestesAbertura(CenarioChamados):
         anterior = self.abrir()
         with transaction.atomic():
             type(self.aparecida.prefeitura).objects.select_for_update().get(pk=self.aparecida.pk)
-            SecretariaCategoria.objects.get(pk=(self.obras.pk, self.pavimentacao.pk)).delete()
-            atribuir_categoria(self.aparecida.pk, self.pavimentacao.pk, self.limpeza.pk)
+            with autoria(self.admin.pk):
+                SecretariaCategoria.objects.get(pk=(self.obras.pk, self.pavimentacao.pk)).delete()
+                atribuir_categoria(self.aparecida.pk, self.pavimentacao.pk, self.limpeza.pk)
         novo = self.abrir()
         anterior.refresh_from_db()
         self.assertEqual(anterior.secretaria_id, self.obras.pk)

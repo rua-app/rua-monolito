@@ -4,6 +4,7 @@ from rest_framework.exceptions import PermissionDenied
 from rest_framework.generics import ListAPIView, get_object_or_404
 from rest_framework.response import Response
 
+from auditoria.contexto import escrita
 from configuracao.api import EntradaEstrita, Paginacao
 from contas.models import Cidadao
 from contas.servicos import perfil_de
@@ -35,6 +36,7 @@ class Comentarios(ListAPIView):
         return self.chamado().comentarios.only("id", "texto", "criado_em", "chamado_id")
 
     @transaction.atomic
+    @escrita
     def post(self, request, pk):
         chamado = self.chamado()
         if not isinstance(perfil_de(request.user), Cidadao):

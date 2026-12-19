@@ -3,6 +3,7 @@ from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.generics import ListAPIView, RetrieveAPIView
 from rest_framework.response import Response
 
+from auditoria.contexto import escrita
 from chamados.encaminhamento import vinculo_local
 from configuracao.api import Identificador, Paginacao
 
@@ -39,6 +40,7 @@ class Gestao:
 class Secretarias(Gestao, ListAPIView):
     pagination_class = Paginacao
 
+    @escrita
     def post(self, request):
         cidade = self.cidade()
         entrada = NovaSecretaria(data=request.data)
@@ -54,6 +56,7 @@ class Secretarias(Gestao, ListAPIView):
 
 
 class DetalheSecretaria(Gestao, RetrieveAPIView):
+    @escrita
     def patch(self, request, pk):
         def alterar():
             cidade = prefeitura_ativa(self.get_object().prefeitura_id)

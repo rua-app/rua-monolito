@@ -4,6 +4,7 @@ from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.generics import ListAPIView, RetrieveAPIView
 from rest_framework.response import Response
 
+from auditoria.contexto import escrita
 from configuracao.api import EntradaEstrita, Paginacao
 
 from .models import Administrador, Prefeitura
@@ -80,6 +81,7 @@ class GestaoPrefeitura:
 class Prefeituras(GestaoPrefeitura, ListAPIView):
     pagination_class = Paginacao
 
+    @escrita
     def post(self, request):
         self.get_queryset()
         entrada = NovaPrefeitura(data=request.data)
@@ -89,6 +91,7 @@ class Prefeituras(GestaoPrefeitura, ListAPIView):
 
 
 class DetalhePrefeitura(GestaoPrefeitura, RetrieveAPIView):
+    @escrita
     def patch(self, request, pk):
         def alterar():
             cidade = self.get_object()

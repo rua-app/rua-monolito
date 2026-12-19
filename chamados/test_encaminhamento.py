@@ -5,6 +5,7 @@ from django.core.exceptions import ValidationError
 from django.db import IntegrityError, connection, transaction
 from django.test import TransactionTestCase, override_settings
 
+from auditoria.contexto import autoria
 from contas.cenarios import HASH_DE_TESTE, carregar
 from contas.models import Prefeitura
 
@@ -22,7 +23,8 @@ class TestesEncaminhamento(CenarioCategorias):
         self.assertEqual(SecretariaCategoria.objects.count(), 3)
         for cidade, equipe in [(self.aparecida, self.obras), (self.goiania, self.vias)]:
             self.assertEqual(resolver_secretaria(cidade.pk, self.pavimentacao.pk).pk, equipe.pk)
-        atribuir_categoria(self.goiania.pk, self.residuos.pk, self.vias.pk)
+        with autoria(self.admin.pk):
+            atribuir_categoria(self.goiania.pk, self.residuos.pk, self.vias.pk)
         self.assertEqual(self.vias.secretaria.coberturas.count(), 2)
         with self.assertRaises(IntegrityError), transaction.atomic():
             SecretariaCategoria.objects.create(secretaria_id=self.vias.pk, categoria=self.residuos)
@@ -47,18 +49,21 @@ class TestesEncaminhamento(CenarioCategorias):
         for objeto in [self.vias, self.goiania, self.pavimentacao]:
             campo = "ativo" if isinstance(objeto, Categoria) else "is_active"
             consulta = type(objeto).objects.filter(pk=objeto.pk)
-            consulta.update(**{campo: False})
+            with autoria(self.admin.pk):
+                consulta.update(**{campo: False})
             self.assertEqual(self.client.get(CATEGORIAS).data["count"], 0)
             with self.assertRaises(ValidationError):
                 resolver_secretaria(self.goiania.pk, self.pavimentacao.pk)
             with self.assertRaises(ValidationError):
                 atribuir_categoria(self.goiania.pk, self.pavimentacao.pk, self.vias.pk)
-            consulta.update(**{campo: True})
+            with autoria(self.admin.pk):
+                consulta.update(**{campo: True})
 
     def test_ambiguidade_explicita_em_dados_inconsistentes(self):
-        SecretariaCategoria.objects.create(
-            secretaria_id=self.limpeza.pk, categoria=self.pavimentacao
-        )
+        with autoria(self.admin.pk):
+            SecretariaCategoria.objects.create(
+                secretaria_id=self.limpeza.pk, categoria=self.pavimentacao
+            )
         with self.assertRaisesMessage(ValidationError, "ambígua"):
             resolver_secretaria(self.aparecida.pk, self.pavimentacao.pk)
         self.conectar(self.ana)
@@ -70,7 +75,8 @@ class DisputaCobertura(TransactionTestCase):
     def test_uma_atribuicao_por_municipio_com_conexoes_independentes(self):
         carregar()
         cidade = Prefeitura.objects.get(municipio="Aparecida de Goiânia")
-        categoria = Categoria.objects.create(nome="Parques")
+        with autoria(cidade.pk):
+            categoria = Categoria.objects.create(nome="Parques")
         equipes = list(cidade.secretarias.values_list("pk", flat=True))
         barreira = Barrier(2, timeout=10)
 
@@ -78,7 +84,8 @@ class DisputaCobertura(TransactionTestCase):
             try:
                 connection.ensure_connection()
                 barreira.wait()
-                atribuir_categoria(cidade.pk, categoria.pk, equipe)
+                with autoria(cidade.pk):
+                    atribuir_categoria(cidade.pk, categoria.pk, equipe)
                 return True
             except ValidationError:
                 return False
