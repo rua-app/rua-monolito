@@ -1,0 +1,61 @@
+# RUA • Progresso do backend
+
+## Retomada
+
+- Branch principal e SHA inicial • `main` em `793bcf51fd90538ec93ff51a774607647851b7cd`.
+- A #01 já estava na branch prevista, sem commit próprio. Os 18 testes e a migração foram preservados.
+- Ao retomar, confirme as pontas, o estado dos PRs e a primeira linha ainda sem entrega. A URL mais recente pode estar apenas no GitHub.
+- Cada validação inclui sincronização com lock, Ruff (lint e formato), check, verificação de migrações, migrate em PostgreSQL 18 descartável, suíte Django completa e diff. As limitações específicas ficam abaixo.
+
+## Controle dos PRs
+
+A meta é uma branch, um commit próprio e um PR para cada task. A base abaixo é a planejada. Use a principal real para a primeira entrega ou quando a anterior já estiver integrada. Valide a base efetiva no GitHub antes de publicar.
+
+Em “PR no GitHub”, registre o link real ou a pendência. Consulte pelo nome da branch, inclusive após interrupções. Atualize a URL já conhecida no próximo commit de implementação. A URL da última task fica no relatório final, sem gerar um commit de controle. Estado local e estado do PR são independentes.
+
+## Registro de execução
+
+Substitua os traços pelo SHA curto da base e pela evidência concisa dos testes. Use os estados Pendente, Em andamento, Bloqueada e Validada. Uma linha validada só vale se houver o commit correspondente. O SHA de entrega é consultado pela branch para evitar um segundo commit de atualização. Ao retomar, reconcilie este arquivo com o histórico e mantenha o trabalho local.
+
+| Task | Branch | Base do PR | Estado local | SHA da base | Testes e observações | PR no GitHub |
+|---|---|---|---|---|---|---|
+| 01 | `rua-01-base-django` | `main` | Validada | `793bcf5` | 18 testes OK. Esquema idêntico após duas aplicações, saúde sem SQL. | A publicar |
+| 02 | `rua-02-perfis-municipais` | `rua-01-base-django` | Pendente | — | — | A conferir |
+| 03 | `rua-03-autenticacao-local` | `rua-02-perfis-municipais` | Pendente | — | — | A conferir |
+| 04 | `rua-04-cadastro-cidadao` | `rua-03-autenticacao-local` | Pendente | — | — | A conferir |
+| 05 | `rua-05-encaminhamento` | `rua-04-cadastro-cidadao` | Pendente | — | — | A conferir |
+| 06 | `rua-06-abertura-chamado` | `rua-05-encaminhamento` | Pendente | — | — | A conferir |
+| 07 | `rua-07-consulta-chamados` | `rua-06-abertura-chamado` | Pendente | — | — | A conferir |
+| 08 | `rua-08-atendimento` | `rua-07-consulta-chamados` | Pendente | — | — | A conferir |
+| 09 | `rua-09-fotos` | `rua-08-atendimento` | Pendente | — | — | A conferir |
+| 10 | `rua-10-prefeituras` | `rua-09-fotos` | Pendente | — | — | A conferir |
+| 11 | `rua-11-secretarias` | `rua-10-prefeituras` | Pendente | — | — | A conferir |
+| 12 | `rua-12-gestao-categorias` | `rua-11-secretarias` | Pendente | — | — | A conferir |
+| 13 | `rua-13-login-google` | `rua-12-gestao-categorias` | Pendente | — | — | A conferir |
+| 14 | `rua-14-indicadores-municipais` | `rua-13-login-google` | Pendente | — | — | A conferir |
+| 15 | `rua-15-comentarios` | `rua-14-indicadores-municipais` | Pendente | — | — | A conferir |
+| 16 | `rua-16-auditoria` | `rua-15-comentarios` | Pendente | — | — | A conferir |
+| 17 | `rua-17-indicadores-gerais` | `rua-16-auditoria` | Pendente | — | — | A conferir |
+| 18 | `rua-18-acompanhamento` | `rua-17-indicadores-gerais` | Pendente | — | — | A conferir |
+| 19 | `rua-19-notificacoes` | `rua-18-acompanhamento` | Pendente | — | — | A conferir |
+| 20 | `rua-20-pontos-mapa` | `rua-19-notificacoes` | Pendente | — | — | A conferir |
+
+## Conferência das pontas locais
+
+```bash
+git branch --list 'rua-??-*' --format='%(refname:short) %(objectname:short) %(subject)' --sort=refname
+```
+
+## Conferência dos PRs
+
+Com o GitHub CLI autenticado no repositório correto, compare os resultados com as branches da tabela.
+
+```bash
+gh pr list --state all --limit 100 --json number,headRefName,baseRefName,state,url
+```
+
+## Decisões e pendências
+
+- #01 • CPython 3.14.11 convencional. Os metadados do PyPI confirmaram versões estáveis compatíveis de Django 5.2.20, DRF 3.18.3 e psycopg 3.3.10. Mantido o lock existente. PostgreSQL 18.7 em socket privado, testes como UID 1000, sem tocar no banco local preexistente.
+- #01 • Cópia limpa com .env gerado duas vezes sem sobrescrita, uv, script de preparação, duas migrações com esquema idêntico por pg_dump e GET /saude/ no servidor local. Compose v2 config --quiet passou. Sem daemon Docker, criação da imagem, montagem de volumes, porta privada e persistência após rebuild dependem de um novo Codespace. Sem reconstrução nesta sessão.
+- #01 • Instalação opcional do Codex CLI 0.179.0 verificada em x86_64. O kernel negou namespaces ao teste de sandbox. Autenticação manual, isolamento em host compatível e aarch64 ficam pendentes.

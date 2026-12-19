@@ -1,0 +1,20 @@
+{
+  "name": "RUA",
+  "dockerComposeFile": "../compose.yaml",
+  "service": "aplicacao",
+  "remoteUser": "rua",
+  "workspaceFolder": "/workspace",
+  "initializeCommand": "sh .devcontainer/ambiente.sh",
+  "postCreateCommand": "sh .devcontainer/preparar.sh",
+  "forwardPorts": [8000],
+  "portsAttributes": {
+    "8000": {"label": "API RUA", "visibility": "private"},
+    "5432": {"onAutoForward": "ignore"}
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": ["ms-python.python", "charliermarsh.ruff"],
+      "settings": {"python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python"}
+    }
+  }
+}

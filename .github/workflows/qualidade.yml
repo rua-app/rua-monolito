@@ -1,0 +1,58 @@
+name: Qualidade
+
+on: pull_request
+
+permissions:
+  contents: read
+
+jobs:
+  qualidade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      ALLOWED_HOSTS: localhost,127.0.0.1
+      POSTGRES_HOST: 127.0.0.1
+      POSTGRES_DB: rua_ci
+      POSTGRES_USER: rua_ci
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: "0.14.0"
+      - name: Preparar segredos efêmeros e PostgreSQL isolado
+        run: |
+          export POSTGRES_PASSWORD="$(openssl rand -hex 32)"
+          SECRET_KEY="$(openssl rand -hex 32)"
+          echo "::add-mask::$POSTGRES_PASSWORD"
+          echo "::add-mask::$SECRET_KEY"
+          docker run -d --name banco -p 127.0.0.1::5432 \
+            -e POSTGRES_DB -e POSTGRES_USER -e POSTGRES_PASSWORD postgres:18
+          {
+            echo "POSTGRES_PASSWORD=$POSTGRES_PASSWORD"
+            echo "SECRET_KEY=$SECRET_KEY"
+            echo "POSTGRES_PORT=$(docker port banco 5432/tcp | cut -d: -f2)"
+          } >> "$GITHUB_ENV"
+          timeout 60 bash -c 'until docker exec banco pg_isready -h 127.0.0.1 \
+            -U "$POSTGRES_USER" -d "$POSTGRES_DB"; do sleep 2; done'
+      - run: uv sync --locked
+      - run: uv run --locked ruff check .
+      - run: uv run --locked ruff format --check .
+      - run: uv run --locked python manage.py check
+      - run: uv run --locked python manage.py makemigrations --check --dry-run
+      - name: Aplicar migrações e verificar idempotência
+        run: |
+          esquema() {
+            docker exec banco pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" \
+              --schema-only --restrict-key=validacao
+          }
+          uv run --locked python manage.py migrate --noinput
+          esquema > "$RUNNER_TEMP/antes.sql"
+          uv run --locked python manage.py migrate --noinput
+          esquema > "$RUNNER_TEMP/depois.sql"
+          diff -u "$RUNNER_TEMP/antes.sql" "$RUNNER_TEMP/depois.sql"
+      - run: uv run --locked python manage.py test
+      - run: git diff --check
+      - run: git diff --check HEAD^1 HEAD

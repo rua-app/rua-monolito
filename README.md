@@ -1,2 +1,149 @@
-# rua-monolito
-Backend do RUA — Registro Urbano Aberto, desenvolvido com Django Rest Framework seguindo arquitetura de monolito modular, com separação clara entre os domínios e responsabilidades da aplicação.
+# RUA — Registro Urbano Aberto
+
+O backend do RUA oferece uma API para o registro de demandas urbanas. A primeira
+etapa estabelece a identidade dos usuários e permite verificar a disponibilidade
+da aplicação. O monólito modular usa Django REST Framework e PostgreSQL.
+
+## Estrutura e versões
+
+- `configuracao/` reúne as configurações, ASGI, WSGI, saúde e rotas. O prefixo
+  `/api/v1/` está reservado. As views do DRF exigem autenticação por padrão.
+- `contas/` contém o modelo de usuário, o gerenciador, testes e migrações.
+- `.devcontainer/` e `compose.yaml` preparam o ambiente de desenvolvimento.
+- `.github/workflows/qualidade.yml` valida cada PR em banco descartável.
+
+Use CPython 3.14 convencional, uv 0.14.0 e PostgreSQL 18. O `uv.lock` fixa
+Django 5.2.20 LTS, DRF 3.18.3, psycopg com binários 3.3.10 e Ruff 0.17.8.
+A série 3.18 do DRF possui versão estável compatível com Python 3.14 e Django 5.2.
+
+## Caminho 1 — GitHub Codespaces
+
+Com acesso ao repositório e ao Codespaces, abra **Code → Codespaces** e crie
+um ambiente na branch do PR. Aguarde o término da preparação. O comando de
+inicialização gera o arquivo local de segredos antes de subir os serviços.
+O Compose aguarda a saúde de `banco`. Na criação de `aplicacao`, o script
+sincroniza as dependências, verifica a prontidão com limite de 60 segundos,
+aplica as migrações existentes e executa o check do Django.
+
+No terminal do contêiner, execute na raiz do projeto:
+
+```sh
+uv run --locked python manage.py runserver 0.0.0.0:8000
+```
+
+Em **Portas**, confirme a visibilidade **Privada** da porta 8000, abra o endereço
+encaminhado e acrescente `/saude/`. A porta 5432 fica na rede interna.
+O volume nomeado `dados` em `/var/lib/postgresql` mantém o banco ao reconstruir
+o contêiner. Preserve o volume e o arquivo de segredos.
+
+## Caminho 2 — Instalação local
+
+Use Linux com Git, curl e PostgreSQL 18 em execução, inclusive as ferramentas
+`psql`, `createuser` e `createdb`. Os comandos pressupõem um clone aberto
+na raiz, Bash e acesso administrativo local via `sudo -u postgres`.
+Se precisar instalar o uv, execute:
+
+```sh
+curl -LsSf https://astral.sh/uv/0.14.0/install.sh | sh
+export PATH="$HOME/.local/bin:$PATH"
+```
+
+Prepare o ambiente:
+
+```sh
+uv python install 3.14
+uv sync --locked
+sh .devcontainer/ambiente.sh
+```
+
+O script usa `.env.exemplo` como modelo, substitui a chave do Django e a senha
+fictícia por valores aleatórios e preserva qualquer `.env` existente.
+Confira os hosts permitidos, o endereço e as credenciais antes de continuar.
+A depuração fica desativada por padrão. Mantenha o arquivo fora do Git.
+
+Para um banco **novo** com os nomes padrão, informe a senha de
+`POSTGRES_PASSWORD` quando solicitado. O Django precisa de permissão para
+criar o banco de testes. Se já houver um banco de desenvolvimento configurado,
+pule este bloco.
+
+```sh
+sudo -u postgres createuser --createdb --pwprompt rua
+sudo -u postgres createdb --owner=rua rua
+```
+
+Carregue o arquivo gerado em cada terminal local. Use apenas arquivos confiáveis
+com sintaxe de shell. No contêiner, o Compose já injeta as variáveis e define
+o host como `banco`.
+
+```sh
+set -a
+source .env
+set +a
+uv run --locked python manage.py migrate --noinput
+uv run --locked python manage.py check
+uv run --locked python manage.py runserver
+```
+
+Em outro terminal, verifique a resposta:
+
+```sh
+curl -fsS http://127.0.0.1:8000/saude/
+```
+
+Nos dois caminhos, espere HTTP 200 e `{"estado":"ok"}`. Essa rota pública
+verifica a aplicação sem consultar o banco.
+
+## Contas e qualidade
+
+A migração `contas.0001_initial` cria a tabela `usuario` com o modelo
+`contas.Usuario`. O login do Django usa o e-mail em minúsculas e sem espaços
+nas pontas. O campo `password` representa `senha_hash` e `is_active` representa
+`ativo`. Cada conceito ocupa uma única coluna. Use `create_user` ou
+`create_superuser`. Apenas contas externas com `google_sub` podem dispensar
+a senha. O identificador externo diferencia maiúsculas de minúsculas.
+
+Em ambiente de desenvolvimento isolado, com as variáveis carregadas, execute:
+
+```sh
+uv run --locked ruff check .
+uv run --locked ruff format --check .
+uv run --locked python manage.py check
+uv run --locked python manage.py makemigrations --check --dry-run
+uv run --locked python manage.py migrate --noinput
+uv run --locked python manage.py test
+git diff --check
+```
+
+A CI compara o esquema antes e depois da segunda aplicação das migrações.
+Ao alterar dependências em `pyproject.toml`, execute `uv lock` e versione
+o arquivo gerado. Para aplicar a formatação de 100 colunas, use
+`uv run --locked ruff format .`.
+
+## Usuário do Codespace e Codex CLI opcional
+
+A imagem cria a conta sem privilégios `rua` (UID e GID 1000 por padrão) e
+confere os identificadores antes de usá-los. A criação verifica Git e a
+escrita no volume do ambiente virtual. Para conferir uma nova montagem, use
+`id`, `ls -ld . .git .venv`, `test -w .venv`, `git status` e `uv --version`.
+Em caso de conflito, confira os argumentos de build `USUARIO_UID` e
+`USUARIO_GID` e a propriedade da montagem antes de reconstruir. Preserve
+o volume de dados e evite alterar permissões recursivamente.
+
+Para usar o Codex CLI no contêiner Linux x86_64 ou aarch64, a instalação
+opcional abaixo baixa a versão 0.179.0, confere SHA-512 e instala em
+`~/.local` sem privilégios. A aplicação funciona sem essa ferramenta.
+
+```sh
+python .devcontainer/instalar_codex.py
+codex --version
+codex sandbox linux -- pwd
+codex login --device-auth
+codex login status
+```
+
+O teste de isolamento deve exibir o diretório de trabalho. Se o host bloquear
+a criação de namespaces, interrompa o uso do CLI e verifique o suporte do
+ambiente com o responsável, mantendo o sandbox ativo. Para autenticar, siga
+as instruções no terminal em uma conta com login por dispositivo habilitado.
+Guarde credenciais fora do repositório. Consulte a [referência do CLI](https://developers.openai.com/codex/cli/reference/)
+e o [guia de autenticação](https://developers.openai.com/codex/auth/).
