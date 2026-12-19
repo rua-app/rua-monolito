@@ -1,8 +1,13 @@
 from django.urls import path
 
-from . import views
+from . import catalogo, views
 
 urlpatterns = [
+    path("categorias/<int:pk>/", catalogo.EdicaoCategoria.as_view()),
+    path(
+        "prefeituras/<int:cidade>/categorias/<int:categoria>/responsavel/",
+        catalogo.Responsavel.as_view(),
+    ),
     path("chamados/", views.Chamados.as_view()),
     path("chamados/<int:pk>/", views.Detalhe.as_view()),
     path("chamados/<int:pk>/etapas/", views.Etapas.as_view()),

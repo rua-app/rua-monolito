@@ -1,0 +1,67 @@
+from unittest.mock import patch
+
+from django.core.exceptions import ValidationError
+
+from .cenarios import CenarioChamados
+from .models import SecretariaCategoria
+
+
+class TestesCatalogo(CenarioChamados):
+    def setUp(self):
+        self.rota = (
+            f"/api/v1/prefeituras/{self.aparecida.pk}"
+            f"/categorias/{self.pavimentacao.pk}/responsavel/"
+        )
+        self.conectar(self.aparecida)
+
+    def definir(self, conta):
+        return self.client.put(self.rota, {"secretaria_id": conta.pk}, format="json")
+
+    def test_catalogo_global(self):
+        rota = "/api/v1/categorias/"
+        dados = {"nome": "Água", "descricao": "Vazamentos"}
+        self.assertEqual(
+            self.client.patch(
+                rota + str(self.pavimentacao.pk) + "/", dados, format="json"
+            ).status_code,
+            403,
+        )
+        self.conectar(self.admin)
+        resposta = self.client.post(rota, dados, format="json")
+        self.assertEqual(resposta.status_code, 201)
+        self.assertEqual(self.client.post(rota, dados, format="json").status_code, 400)
+        self.assertEqual(
+            self.client.patch(
+                rota + str(resposta.data["id"]) + "/", {"ativo": False}, format="json"
+            ).status_code,
+            200,
+        )
+
+    def test_troca_e_remocao(self):
+        anterior = self.abrir()
+        self.conectar(self.aparecida)
+        for _ in range(2):
+            self.assertEqual(self.definir(self.limpeza).status_code, 200)
+        self.assertEqual(SecretariaCategoria.objects.filter(categoria=self.pavimentacao).count(), 2)
+        self.assertEqual(self.abrir().secretaria_id, self.limpeza.pk)
+        anterior.refresh_from_db()
+        self.assertEqual(anterior.secretaria_id, self.obras.pk)
+        self.conectar(self.admin)
+        self.assertEqual(self.client.delete(self.rota).status_code, 204)
+        self.assertFalse(self.client.get(self.rota).data["disponivel"])
+        self.conectar(self.ana)
+        self.assertEqual(
+            self.client.post("/api/v1/chamados/", self.dados_abertura(), format="json").status_code,
+            400,
+        )
+
+    def test_reversao_e_isolamento(self):
+        with patch("chamados.catalogo.atribuir_categoria", side_effect=ValidationError("Falha")):
+            self.assertEqual(self.definir(self.limpeza).status_code, 400)
+        self.assertEqual(self.definir(self.vias).status_code, 400)
+        self.limpeza.is_active = False
+        self.limpeza.save()
+        self.assertEqual(self.definir(self.limpeza).status_code, 400)
+        self.assertEqual(self.client.get(self.rota).data["secretaria_id"], self.obras.pk)
+        self.conectar(self.goiania)
+        self.assertEqual(self.definir(self.vias).status_code, 404)
