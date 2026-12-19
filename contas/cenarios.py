@@ -26,3 +26,9 @@ class CenarioMunicipal(APITestCase):
         carregar()
         for usuario in Usuario.objects.all():
             setattr(cls, usuario.email.split("@")[0], usuario)
+
+    def conectar(self, usuario):
+        """Usa JWT real para recarregar os vínculos a cada requisição."""
+        from .autenticacao import emitir
+
+        self.client.credentials(HTTP_AUTHORIZATION="Bearer " + emitir(usuario)["acesso"])
