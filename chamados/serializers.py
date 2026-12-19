@@ -1,6 +1,10 @@
+from datetime import date
+
 from rest_framework import serializers
 
 from configuracao.api import EntradaEstrita, Identificador
+
+from .models import Localizacao
 
 
 class CategoriaSaida(serializers.Serializer):
@@ -39,3 +43,40 @@ class AberturaSaida(serializers.Serializer):
     id = serializers.IntegerField()
     status = serializers.CharField()
     secretaria_id = serializers.IntegerField()
+
+
+class Periodo(EntradaEstrita):
+    inicio = serializers.DateField(required=False)
+    fim = serializers.DateField(required=False)
+
+    def validate(self, dados):
+        inicio, fim = dados.get("inicio"), dados.get("fim")
+        if fim == date.max or (inicio and fim and inicio > fim):
+            raise serializers.ValidationError("Intervalo de datas inválido.")
+        return dados
+
+
+class FiltrosChamado(Periodo):
+    meus = serializers.BooleanField(required=False)
+    categoria = Identificador(required=False)
+    secretaria = Identificador(required=False)
+    status = serializers.ChoiceField(choices=["EM_ANALISE"], required=False)
+
+
+class ResumoChamado(AberturaSaida):
+    titulo = serializers.CharField()
+    publico = serializers.BooleanField()
+    categoria_id = serializers.IntegerField()
+    categoria = serializers.CharField(source="categoria.nome")
+    criado_em = serializers.DateTimeField()
+
+
+class LocalizacaoSaida(serializers.ModelSerializer):
+    class Meta:
+        model = Localizacao
+        fields = ["endereco", "bairro", "referencia", "cep", "latitude", "longitude"]
+
+
+class DetalheChamado(ResumoChamado):
+    descricao = serializers.CharField()
+    localizacao = LocalizacaoSaida()
