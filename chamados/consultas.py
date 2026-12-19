@@ -44,6 +44,10 @@ def limites_periodo(inicio=None, fim=None, campo="criado_em"):
 
 def filtrar_chamados(usuario, filtros):
     consulta = visiveis_para(usuario)
+    if filtros.get("acompanhados"):
+        consulta = consulta.filter(
+            acompanhamentos__cidadao_id=usuario.pk, acompanhamentos__ativo=True, publico=True
+        )
     if filtros.get("meus"):
         consulta = consulta.filter(cidadao_id=usuario.pk)
     if "categoria" in filtros:
