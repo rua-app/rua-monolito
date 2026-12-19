@@ -3,7 +3,7 @@ from collections.abc import Mapping
 from django.core.exceptions import ValidationError as ErroDeValidacao
 from django.http import Http404
 from rest_framework import serializers
-from rest_framework.exceptions import NotFound
+from rest_framework.exceptions import NotFound, ParseError
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.views import exception_handler
 
@@ -16,6 +16,11 @@ class EntradaEstrita(serializers.Serializer):
 
 
 def tratar_excecao(erro, contexto):
+    if (
+        isinstance(erro, ParseError)
+        and contexto["request"].content_type.split(";")[0].lower() == "application/json"
+    ):
+        erro = ParseError("Corpo JSON inválido.")
     if isinstance(erro, Http404):
         erro = NotFound("Registro não encontrado.")
     if isinstance(erro, ErroDeValidacao):
@@ -29,6 +34,11 @@ def tratar_excecao(erro, contexto):
     else:
         resposta.data = {"erro": "Dados inválidos.", "campos": dados}
     return resposta
+
+
+class BooleanoExplicito(serializers.BooleanField):
+    # O DRF trata a ausência de uma caixa de seleção HTML como falso.
+    default_empty_html = serializers.empty
 
 
 class Identificador(serializers.IntegerField):

@@ -13,6 +13,7 @@ from configuracao.api import Paginacao
 from .autenticacao import autenticar, consumir, emitir
 from .models import Cidadao, Prefeitura
 from .serializers import (
+    BuscaMunicipio,
     CadastroCidadao,
     ContaSaida,
     EdicaoCidadao,
@@ -80,7 +81,9 @@ class Municipios(ListAPIView):
     pagination_class = Paginacao
 
     def get_queryset(self):
-        busca = " ".join(self.request.query_params.get("busca", "").split())
+        entrada = BuscaMunicipio(data={"busca": self.request.query_params.get("busca", "")})
+        entrada.is_valid(raise_exception=True)
+        busca = " ".join(entrada.validated_data["busca"].split())
         return (
             Prefeitura.objects.filter(usuario__is_active=True, municipio__icontains=busca)
             .only("usuario_id", "municipio", "uf")

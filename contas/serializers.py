@@ -15,6 +15,10 @@ class EntradaRenovacao(EntradaEstrita):
     renovacao = serializers.CharField(write_only=True, max_length=4096)
 
 
+class BuscaMunicipio(EntradaEstrita):
+    busca = serializers.CharField(allow_blank=True)
+
+
 class MunicipioSaida(serializers.Serializer):
     id = serializers.IntegerField(source="pk")
     municipio = serializers.CharField()

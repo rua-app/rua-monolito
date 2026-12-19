@@ -92,3 +92,15 @@ class TestesCadastro(CenarioMunicipal):
         self.conectar(self.obras)
         self.assertEqual(self.client.patch(CONTA, {"nome": "X"}).status_code, 403)
         self.assertEqual(Usuario.objects.get(pk=self.bia.pk).nome, "Bia")
+
+    def test_busca_municipal_recusa_caractere_nulo(self):
+        rota = "/api/v1/municipios/"
+        resposta = self.client.get(rota, {"busca": "Goi\x00"})
+        self.assertEqual(resposta.status_code, 400)
+        self.assertIn("busca", resposta.data["campos"])
+        self.assertEqual(self.client.get(rota, {"busca": "   "}).data["count"], 2)
+
+    def test_json_malformado_recebe_mensagem_em_portugues(self):
+        resposta = self.client.post(CADASTRO, '{"nome":', content_type="application/json")
+        self.assertEqual(resposta.status_code, 400)
+        self.assertEqual(resposta.data["erro"], "Corpo JSON inválido.")

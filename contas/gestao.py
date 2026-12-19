@@ -5,9 +5,9 @@ from rest_framework.generics import ListAPIView, RetrieveAPIView
 from rest_framework.response import Response
 
 from auditoria.contexto import escrita
-from configuracao.api import EntradaEstrita, Paginacao
+from configuracao.api import BooleanoExplicito, EntradaEstrita, Paginacao
 
-from .models import Administrador, Prefeitura
+from .models import Administrador, Prefeitura, Usuario
 from .servicos import criar_conta, perfil_de
 
 
@@ -30,7 +30,13 @@ class NovaPrefeitura(DadosOrgao):
 class EdicaoOrgao(EntradaEstrita):
     nome = serializers.CharField(max_length=150, required=False)
     email = serializers.EmailField(max_length=254, required=False)
-    ativo = serializers.BooleanField(required=False, source="is_active")
+    ativo = BooleanoExplicito(required=False, source="is_active")
+
+    def validate_email(self, valor):
+        email = Usuario.objects.normalize_email(valor)
+        if len(email) > self.fields["email"].max_length:
+            raise ValidationError("O e-mail normalizado excede 254 caracteres.")
+        return email
 
     def validate(self, dados):
         if not dados:
