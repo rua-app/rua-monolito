@@ -335,3 +335,11 @@ Use GET ou PATCH em `/api/v1/prefeituras/3/`. Edite apenas nome, email e
 ativo. Enviar `{"ativo":false}` suspende a prefeitura e suas equipes,
 inclusive em sessões abertas. Cidadãos mantêm acesso ao histórico pela RN001.
 Reativar com `{"ativo":true}` permite novamente o uso de tokens ainda válidos.
+
+## Secretarias
+
+A prefeitura usa GET e POST em `/api/v1/secretarias/` com nome, email e
+senha na criação. O administrador também informa prefeitura_id. Consulte
+ou edite em `/api/v1/secretarias/7/` com GET ou PATCH. Nome, email e ativo
+são editáveis. Ao enviar `{"ativo":false}`, confira categorias_sem_cobertura.
+A prefeitura conserva o histórico. A reativação verifica as associações.
