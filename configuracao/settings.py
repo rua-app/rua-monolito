@@ -100,3 +100,10 @@ IMAGENS_POR_ORIGEM = inteiro_positivo("IMAGENS_POR_ORIGEM", 5)
 GOOGLE_CLIENT_IDS = [
     valor.strip() for valor in os.getenv("GOOGLE_CLIENT_IDS", "").split(",") if valor.strip()
 ]
+
+NOTIFICAR_EMAIL = os.getenv("NOTIFICAR_EMAIL", "").lower() in {"true", "1", "sim"}
+URL_PUBLICA = obrigatoria("URL_PUBLICA").rstrip("/") if NOTIFICAR_EMAIL else ""
+EMAIL_HOST = os.getenv("EMAIL_HOST", "localhost")
+EMAIL_PORT = inteiro_positivo("EMAIL_PORT", 25)
+EMAIL_TIMEOUT = 5
+DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "rua@localhost")

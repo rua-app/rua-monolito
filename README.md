@@ -397,19 +397,42 @@ O cadastro local, Google e o primeiro administrador reservam a sequência
 do usuário. Na demonstração o administrador responde pelas demais escritas.
 Não há admin Django habilitado. Não habilite escrita sem contexto.
 
-Ao incluir acompanhamento e notificação, adicione uma migração dependente
+As 14 tabelas de negócio incluem acompanhamento (cidadao_id:chamado_id) e notificacao (id).
+Para novas tabelas, adicione uma migração dependente
 de auditoria.0002 com `migrations.RunSQL(*gatilho_v1(tabela, "id"))`,
 ajuste a chave conforme o modelo e teste a cobertura e a reversão.
 
-### Indicadores da plataforma
+## Indicadores da plataforma
 
 Apenas administrador de negócio. Use `?inicio=2026-12-01&fim=2026-12-31` nas duas rotas, com os mesmos limites locais do painel municipal.
 
 - `GET /api/v1/indicadores/plataforma/` retorna total_prefeituras (cadastro completo), total_chamados no período e results paginados por UF, município e ID. Cada item contém id, municipio, uf, ativa e total, inclusive zero. Os totais independem da página.
 - `GET /api/v1/indicadores/municipios/{id}/` retorna total e agrupamentos por dia, categoria e bairro, inclusive para prefeitura inativa. O administrador continua sem acesso individual.
 
-### Acompanhamento
+## Acompanhamento
 
 O cidadão usa `PUT /api/v1/chamados/{id}/acompanhamento/` para seguir um chamado público da cidade atual e DELETE na mesma URL para deixar de seguir. Ambos retornam 204, mesmo em repetições. Outra cidade ou registro privado retorna 404. O vínculo único permanece após desativação, auditado por cidadão e chamado nessa ordem.
 
 `GET /api/v1/chamados/?acompanhados=true` pagina os vínculos ativos ainda visíveis. O filtro `meus=true` consulta autoria independentemente da inscrição. Juntos, os filtros retornam a interseção.
+
+## Notificações
+
+Ao publicar uma etapa ou mudar o status, a equipe gera um aviso por cidadão elegível na mesma transação. O autor não precisa seguir. Somente seguidores ativos recebem novos avisos de chamados públicos. A residência atual vale também para o autor.
+
+- `GET /api/v1/notificacoes/` lista avisos do cidadão em ordem decrescente de data e ID, com paginação. Campos id, chamado_id, mensagem, lida (inicialmente false) e criado_em.
+- `GET /api/v1/notificacoes/{id}/` consulta um aviso ainda acessível. `PATCH` na mesma rota aceita somente `{"lida":true}` e retorna o aviso atualizado. A repetição não gera nova escrita. Avisos alheios ou fora da cidade retornam 404.
+- Proposta de MVP com e-mail opcional após commit. Para ativar, configure NOTIFICAR_EMAIL=True, URL_PUBLICA com a origem HTTPS confiável, DEFAULT_FROM_EMAIL e um relay SMTP local confiável via EMAIL_HOST e EMAIL_PORT. O link para o detalhe exige autenticação e não contém credenciais. O envio revalida residência, conta e inscrição. Falhas não desfazem o atendimento. Sem fila de retentativas ou push móvel. Os testes usam caixa em memória.
+
+A migração notificacoes 0001 instala o gatilho de auditoria. A conta que publicou o evento responde pelo INSERT e o destinatário pelo UPDATE de leitura.
+
+## Pontos do mapa
+
+`GET /api/v1/chamados/mapa/?sul=-17&oeste=-50&norte=-16&leste=-49` usa o escopo da consulta de chamados antes da contagem. Informe os quatro limites ou nenhum. Latitude de -90 a 90, longitude de -180 a 180, até seis casas decimais, sul ≤ norte e oeste ≤ leste. Bordas inclusivas. Área parcial, invertida ou inválida retorna 400.
+
+O filtro opcional `categoria` recebe o ID. A ordem é por ID crescente, com `page` e `tamanho` (20 por padrão, máximo 100). Exemplo de item de results em ordem latitude, longitude:
+
+```json
+{"id":42,"latitude":-16.5,"longitude":-49.5,"categoria":"Pavimentação","status":"ABERTO"}
+```
+
+Use `GET /api/v1/chamados/42/` para consultar o detalhe. Uma mudança de município pode tornar o ponto e o detalhe inacessíveis mesmo ao autor. Chamados sem GPS continuam na lista normal. A renderização cabe ao cliente.
