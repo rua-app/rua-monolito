@@ -3,6 +3,7 @@ from rest_framework.generics import ListAPIView, RetrieveAPIView, get_object_or_
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from auditoria.contexto import escrita
 from configuracao.api import Paginacao, parametros_paginados
 from contas.models import Cidadao
 from contas.servicos import perfil_de
@@ -27,6 +28,7 @@ from .serializers import (
 
 
 class Categorias(ListAPIView):
+    @escrita
     def post(self, request):
         return salvar_categoria(request)
 

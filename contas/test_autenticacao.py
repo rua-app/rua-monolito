@@ -8,6 +8,8 @@ from django.db import connection
 from django.test import TransactionTestCase, override_settings
 from rest_framework.exceptions import AuthenticationFailed
 
+from auditoria.contexto import autoria
+
 from .autenticacao import consumir, emitir
 from .cenarios import HASH_DE_TESTE, SENHA, CenarioMunicipal
 from .models import Administrador, Renovacao, Usuario
@@ -57,7 +59,8 @@ class TestesAutenticacao(CenarioMunicipal):
         falha = self.entrar(senha="incorreta")
         self.assertEqual(falha.status_code, 401)
         self.ana.is_active = False
-        self.ana.save()
+        with autoria(self.admin.pk):
+            self.ana.save()
         for email in ("ninguem@example.org", "tecnico@example.org", self.ana.email):
             resposta = self.entrar(email)
             self.assertEqual(resposta.status_code, 401)
@@ -66,7 +69,8 @@ class TestesAutenticacao(CenarioMunicipal):
 
     def test_sessao_revista_no_banco(self):
         tokens = self.entrar().data
-        Usuario.objects.filter(pk=self.ana.pk).update(is_active=False)
+        with autoria(self.admin.pk):
+            Usuario.objects.filter(pk=self.ana.pk).update(is_active=False)
         self.assertEqual(self.perfil(tokens["acesso"]).status_code, 401)
         self.assertEqual(
             self.client.post(RENOVAR, {"renovacao": tokens["renovacao"]}).status_code, 401

@@ -5,6 +5,7 @@ from rest_framework.generics import get_object_or_404
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from auditoria.contexto import escrita
 from configuracao.api import EntradaEstrita, Identificador
 from contas.models import Administrador, Prefeitura
 from contas.servicos import perfil_de, prefeitura_ativa
@@ -45,6 +46,7 @@ def salvar_categoria(request, pk=None):
 
 
 class EdicaoCategoria(APIView):
+    @escrita
     def patch(self, request, pk):
         return salvar_categoria(request, pk)
 
@@ -76,6 +78,7 @@ class Responsavel(APIView):
         )
 
     @transaction.atomic
+    @escrita
     def put(self, request, cidade, categoria):
         self.validar(cidade, categoria)
         entrada = Destino(data=request.data)
@@ -88,6 +91,7 @@ class Responsavel(APIView):
         return Response(entrada.validated_data)
 
     @transaction.atomic
+    @escrita
     def delete(self, request, cidade, categoria):
         self.validar(cidade, categoria)
         atual = vinculo_local(cidade, categoria)

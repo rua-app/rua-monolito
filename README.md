@@ -381,3 +381,22 @@ Em chamados públicos visíveis, consulte a lista paginada por GET em
 POST com `{"texto":"O buraco aumentou."}`. A resposta 201 omite os dados
 pessoais do autor. Fotos em comentários ficam pendentes e exigirão ampliar
 a restrição de origem única de Imagem e os testes de acesso da #09.
+
+## Auditoria
+
+O histórico inicia com a aplicação de auditoria.0002. Cada linha gravada
+gera um evento na mesma transação, com autor, operação, tabela, chave e hora.
+A chave de secretaria_categoria é `secretaria_id:categoria_id`. Perfis usam
+usuario_id. O evento não guarda os valores alterados.
+
+Nas escritas autenticadas, use `@escrita` após a autenticação do DRF ou
+`with autoria(usuario.pk):` com a conta validada na rotina interna.
+Serviços com usuário como primeiro parâmetro podem usar `@servico`.
+O contexto restaura a configuração local e recusa troca aninhada de autor.
+O cadastro local, Google e o primeiro administrador reservam a sequência
+do usuário. Na demonstração o administrador responde pelas demais escritas.
+Não há admin Django habilitado. Não habilite escrita sem contexto.
+
+Ao incluir acompanhamento e notificação, adicione uma migração dependente
+de auditoria.0002 com `migrations.RunSQL(*gatilho_v1(tabela, "id"))`,
+ajuste a chave conforme o modelo e teste a cobertura e a reversão.

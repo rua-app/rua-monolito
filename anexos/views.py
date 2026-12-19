@@ -4,7 +4,7 @@ from uuid import uuid4
 from django.conf import settings
 from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage
-from django.db import DatabaseError, transaction
+from django.db import DatabaseError
 from django.db.models import Q
 from django.http import FileResponse
 from PIL import Image, ImageOps
@@ -15,6 +15,7 @@ from rest_framework.parsers import MultiPartParser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from auditoria.contexto import autoria
 from chamados.atendimento import exigir_equipe
 from chamados.consultas import visiveis_para
 from chamados.models import Etapa
@@ -66,7 +67,7 @@ class Envio(APIView):
         arquivo = dados.pop("arquivo")
         chave = None
         try:
-            with transaction.atomic():
+            with autoria(request.user.pk):
                 consulta = visiveis_para(request.user).select_for_update(of=("self",))
                 if self.etapa:
                     origem = get_object_or_404(
