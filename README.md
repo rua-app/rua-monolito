@@ -373,3 +373,11 @@ O painel conta chamados públicos e privados pela data de criação e apresenta
 total, por_dia, por_categoria e por_bairro. Bairros ausentes entram em
 “Não informado”. Para repetir o marco com administração, fotos, Google
 simulado e painel, execute `uv run --locked python manage.py test contas anexos chamados`.
+
+## Comentários
+
+Em chamados públicos visíveis, consulte a lista paginada por GET em
+`/api/v1/chamados/9/comentarios/`. Apenas cidadãos locais podem enviar
+POST com `{"texto":"O buraco aumentou."}`. A resposta 201 omite os dados
+pessoais do autor. Fotos em comentários ficam pendentes e exigirão ampliar
+a restrição de origem única de Imagem e os testes de acesso da #09.

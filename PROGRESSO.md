@@ -32,8 +32,8 @@ Substitua os traços pelo SHA curto da base e pela evidência concisa dos testes
 | 11 | `rua-11-secretarias` | `rua-10-prefeituras` | Validada | `b56086a` | 68 testes OK. Isolamento, lacunas e histórico. | https://github.com/rua-app/rua-monolito/pull/11 |
 | 12 | `rua-12-gestao-categorias` | `rua-11-secretarias` | Validada | `1d5b058` | 71 testes OK. Catálogo, troca idempotente, isolamento e rollback. | https://github.com/rua-app/rua-monolito/pull/12 |
 | 13 | `rua-13-login-google` | `rua-12-gestao-categorias` | Validada | `b39e30d` | 74 testes OK. Provedor simulado, colisões e residência preservada. | https://github.com/rua-app/rua-monolito/pull/13 |
-| 14 | `rua-14-indicadores-municipais` | `rua-13-login-google` | Validada | `3d2b128` | 76 testes OK. Duas cidades, três categorias, somas e meia-noite local. | A publicar |
-| 15 | `rua-15-comentarios` | `rua-14-indicadores-municipais` | Pendente | — | — | A conferir |
+| 14 | `rua-14-indicadores-municipais` | `rua-13-login-google` | Validada | `3d2b128` | 76 testes OK. Duas cidades, três categorias, somas e meia-noite local. | https://github.com/rua-app/rua-monolito/pull/14 |
+| 15 | `rua-15-comentarios` | `rua-14-indicadores-municipais` | Validada | `754991f` | 78 testes OK. Comentários públicos, empates, paginação e mudança de cidade. | A publicar |
 | 16 | `rua-16-auditoria` | `rua-15-comentarios` | Pendente | — | — | A conferir |
 | 17 | `rua-17-indicadores-gerais` | `rua-16-auditoria` | Pendente | — | — | A conferir |
 | 18 | `rua-18-acompanhamento` | `rua-17-indicadores-gerais` | Pendente | — | — | A conferir |
