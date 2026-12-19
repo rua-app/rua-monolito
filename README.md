@@ -400,3 +400,10 @@ Não há admin Django habilitado. Não habilite escrita sem contexto.
 Ao incluir acompanhamento e notificação, adicione uma migração dependente
 de auditoria.0002 com `migrations.RunSQL(*gatilho_v1(tabela, "id"))`,
 ajuste a chave conforme o modelo e teste a cobertura e a reversão.
+
+### Indicadores da plataforma
+
+Apenas administrador de negócio. Use `?inicio=2026-12-01&fim=2026-12-31` nas duas rotas, com os mesmos limites locais do painel municipal.
+
+- `GET /api/v1/indicadores/plataforma/` retorna total_prefeituras (cadastro completo), total_chamados no período e results paginados por UF, município e ID. Cada item contém id, municipio, uf, ativa e total, inclusive zero. Os totais independem da página.
+- `GET /api/v1/indicadores/municipios/{id}/` retorna total e agrupamentos por dia, categoria e bairro, inclusive para prefeitura inativa. O administrador continua sem acesso individual.
