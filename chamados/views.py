@@ -13,7 +13,7 @@ from .atendimento import alterar_status, registrar_etapa
 from .catalogo import salvar_categoria
 from .consultas import filtrar_chamados, visiveis_para
 from .encaminhamento import categorias_disponiveis
-from .models import Etapa
+from .models import Acompanhamento, Etapa
 from .serializers import (
     AberturaEntrada,
     AberturaSaida,
@@ -106,3 +106,28 @@ class Status(APIView):
         entrada.is_valid(raise_exception=True)
         chamado = alterar_status(request.user, pk, **entrada.validated_data)
         return Response(AberturaSaida(chamado).data)
+
+
+class Seguir(APIView):
+    @escrita
+    def definir(self, request, pk, ativo):
+        if not isinstance(perfil_de(request.user), Cidadao):
+            raise PermissionDenied("Apenas cidadãos podem acompanhar chamados.")
+        chamado = get_object_or_404(
+            visiveis_para(request.user).select_for_update(of=("self",)), pk=pk, publico=True
+        )
+        chave = {"cidadao_id": request.user.pk, "chamado": chamado}
+        if ativo:
+            vinculo, _ = Acompanhamento.objects.get_or_create(**chave)
+            if not vinculo.ativo:
+                vinculo.ativo = True
+                vinculo.save(update_fields=["ativo"])
+        else:
+            Acompanhamento.objects.filter(**chave, ativo=True).update(ativo=False)
+        return Response(status=204)
+
+    def put(self, request, pk):
+        return self.definir(request, pk, True)
+
+    def delete(self, request, pk):
+        return self.definir(request, pk, False)

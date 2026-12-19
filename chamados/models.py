@@ -104,3 +104,13 @@ class Comentario(models.Model):
     class Meta:
         db_table = "comentario"
         ordering = ["criado_em", "id"]
+
+
+class Acompanhamento(models.Model):
+    pk = models.CompositePrimaryKey("cidadao_id", "chamado_id")
+    cidadao = models.ForeignKey(Cidadao, on_delete=models.PROTECT, related_name="acompanhamentos")
+    chamado = models.ForeignKey(Chamado, on_delete=models.PROTECT, related_name="acompanhamentos")
+    ativo = models.BooleanField(default=True)
+
+    class Meta:
+        db_table = "acompanhamento"

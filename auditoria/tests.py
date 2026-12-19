@@ -32,6 +32,7 @@ class TestesAuditoria(CenarioMunicipal):
             "etapa",
             "comentario",
             "imagem",
+            "acompanhamento",
         }
         self.assertTrue(esperadas <= tabelas)
         self.assertTrue(
