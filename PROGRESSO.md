@@ -67,3 +67,9 @@ gh pr list --state all --limit 100 --json number,headRefName,baseRefName,state,u
 - #07 • A troca de residência prevista na #04 foi verificada com o mesmo JWT, inclusive para chamados próprios privados e públicos. Administrador sem acesso a registros individuais.
 - #08 • Sequência inicial EM_ANALISE → ABERTO → FECHADO. Marco validado também no servidor local em banco novo, duas cargas, sessões reais, vistoria, encerramento, 404 em outra cidade e troca de residência.
 - #12 • Proposta provisória do RF004. A edição global prevista para a prefeitura fica reservada ao administrador. A prefeitura gerencia apenas associações locais.
+
+## Revisões após o planejamento original
+
+| Entrega | Branch e base analisada | Resultado |
+| --- | --- | --- |
+| 22 · [Arquitetura e qualidade do código](docs/relatorios/022-arquitetura.md) | `docs/revisao-arquitetura` sobre `fix/estabilizacao-backend` em `81f975e` ([PR #21](https://github.com/rua-app/rua-monolito/pull/21)) | Diagnóstico dos cinco apps e cinco ações propostas. Ruff, Django, migrações e 99 testes aprovados em PostgreSQL 17 isolado. Apenas documentação. |
