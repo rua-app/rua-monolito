@@ -30,8 +30,8 @@ Substitua os traços pelo SHA curto da base e pela evidência concisa dos testes
 | 09 | `rua-09-fotos` | `rua-08-atendimento` | Validada | `8662dd6` | 61 testes OK. Fotos, RN001, limites, exclusividade, falhas e nova tentativa. | https://github.com/rua-app/rua-monolito/pull/9 |
 | 10 | `rua-10-prefeituras` | `rua-09-fotos` | Validada | `cf3543e` | 65 testes OK. Provisionamento, isolamento, suspensão e reativação. | https://github.com/rua-app/rua-monolito/pull/10 |
 | 11 | `rua-11-secretarias` | `rua-10-prefeituras` | Validada | `b56086a` | 68 testes OK. Isolamento, lacunas e histórico. | https://github.com/rua-app/rua-monolito/pull/11 |
-| 12 | `rua-12-gestao-categorias` | `rua-11-secretarias` | Validada | `1d5b058` | 71 testes OK. Catálogo, troca idempotente, isolamento e rollback. | A publicar |
-| 13 | `rua-13-login-google` | `rua-12-gestao-categorias` | Pendente | — | — | A conferir |
+| 12 | `rua-12-gestao-categorias` | `rua-11-secretarias` | Validada | `1d5b058` | 71 testes OK. Catálogo, troca idempotente, isolamento e rollback. | https://github.com/rua-app/rua-monolito/pull/12 |
+| 13 | `rua-13-login-google` | `rua-12-gestao-categorias` | Validada | `b39e30d` | 74 testes OK. Provedor simulado, colisões e residência preservada. | A publicar |
 | 14 | `rua-14-indicadores-municipais` | `rua-13-login-google` | Pendente | — | — | A conferir |
 | 15 | `rua-15-comentarios` | `rua-14-indicadores-municipais` | Pendente | — | — | A conferir |
 | 16 | `rua-16-auditoria` | `rua-15-comentarios` | Pendente | — | — | A conferir |

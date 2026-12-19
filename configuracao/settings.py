@@ -95,3 +95,7 @@ MEDIA_ROOT = BASE_DIR / "midia_privada"
 IMAGEM_BYTES = inteiro_positivo("IMAGEM_BYTES", 5242880)
 IMAGEM_PIXELS = inteiro_positivo("IMAGEM_PIXELS", 12000000)
 IMAGENS_POR_ORIGEM = inteiro_positivo("IMAGENS_POR_ORIGEM", 5)
+
+GOOGLE_CLIENT_IDS = [
+    valor.strip() for valor in os.getenv("GOOGLE_CLIENT_IDS", "").split(",") if valor.strip()
+]
