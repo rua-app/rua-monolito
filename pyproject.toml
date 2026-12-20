@@ -13,7 +13,10 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["ruff>=0.17.8,<0.18"]
+dev = [
+    "coverage>=7.18.0",
+    "ruff>=0.17.8,<0.18",
+]
 
 [tool.ruff]
 line-length = 100
@@ -23,3 +26,8 @@ select = ["E", "F", "I", "UP", "B"]
 
 [tool.ruff.lint.per-file-ignores]
 "**/migrations/*.py" = ["E501"]
+
+[tool.coverage.run]
+source = ["anexos", "auditoria", "chamados", "configuracao", "contas", "notificacoes"]
+omit = ["*/migrations/*", "*/test*.py", "*/cenarios.py"]
+branch = true
