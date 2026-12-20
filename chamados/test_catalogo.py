@@ -58,7 +58,10 @@ class TestesCatalogo(CenarioChamados):
         )
 
     def test_reversao_e_isolamento(self):
-        with patch("chamados.catalogo.atribuir_categoria", side_effect=ValidationError("Falha")):
+        with patch(
+            "chamados.encaminhamento.SecretariaCategoria.objects.create",
+            side_effect=ValidationError("Falha"),
+        ):
             self.assertEqual(self.definir(self.limpeza).status_code, 400)
         self.assertEqual(self.definir(self.vias).status_code, 400)
         self.limpeza.is_active = False
@@ -78,3 +81,22 @@ class TestesCatalogo(CenarioChamados):
                 resposta = self.client.post(rota, dados, format="multipart")
                 self.assertEqual(resposta.status_code, 201)
                 self.assertIs(resposta.data["ativo"], esperado)
+
+    def test_consultas_da_troca_e_listagem(self):
+        from django.db import connection
+        from django.test.utils import CaptureQueriesContext
+
+        with CaptureQueriesContext(connection) as troca:
+            self.assertEqual(self.definir(self.limpeza).status_code, 200)
+        leituras = [q for q in troca if q["sql"].startswith("SELECT")]
+        self.assertLessEqual(len(leituras), 9)
+        for _ in range(4):
+            self.abrir()
+        custos = []
+        for tamanho in (1, 4):
+            with CaptureQueriesContext(connection) as pagina:
+                resposta = self.client.get("/api/v1/chamados/", {"tamanho": tamanho})
+                self.assertEqual(len(resposta.data["results"]), tamanho)
+            custos.append(len(pagina))
+        self.assertLessEqual(max(custos), 3)
+        self.assertEqual(*custos)

@@ -10,7 +10,7 @@ from configuracao.api import BooleanoExplicito, EntradaEstrita, Identificador
 from contas.models import Administrador, Prefeitura
 from contas.servicos import perfil_de, prefeitura_ativa
 
-from .encaminhamento import atribuir_categoria, vinculo_local
+from .encaminhamento import substituir_responsavel, vinculo_local
 from .models import Categoria
 
 
@@ -80,14 +80,11 @@ class Responsavel(APIView):
     @transaction.atomic
     @escrita
     def put(self, request, cidade, categoria):
-        self.validar(cidade, categoria)
+        item = self.validar(cidade, categoria)
         entrada = Destino(data=request.data)
         entrada.is_valid(raise_exception=True)
         destino = entrada.validated_data["secretaria_id"]
-        atual = vinculo_local(cidade, categoria)
-        if atual and atual.secretaria_id != destino:
-            atual.delete()
-        atribuir_categoria(cidade, categoria, destino)
+        substituir_responsavel(cidade, item, destino)
         return Response(entrada.validated_data)
 
     @transaction.atomic
