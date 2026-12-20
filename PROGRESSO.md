@@ -74,3 +74,7 @@ gh pr list --state all --limit 100 --json number,headRefName,baseRefName,state,u
 | --- | --- | --- |
 | 22 · [Arquitetura e qualidade do código](docs/relatorios/022-arquitetura.md) | `docs/revisao-arquitetura` sobre `fix/estabilizacao-backend` em `81f975e` ([PR #21](https://github.com/rua-app/rua-monolito/pull/21)) | Diagnóstico dos cinco apps e cinco ações propostas. Ruff, Django, migrações e 99 testes aprovados em PostgreSQL 17 isolado. Apenas documentação. |
 | 23 · [Segurança e isolamento municipal](docs/relatorios/023-seguranca.md) | `docs/revisao-seguranca` sobre `docs/revisao-arquitetura` em `63fa792` (última referência local do PR #22) | RN001 confirmada na matriz local, inclusive após mudança de residência. Ruff, Django, migrações e 99 testes aprovados em PostgreSQL 17 isolado. Uma pendência do ambiente para tratamento privado. Apenas documentação. |
+
+### Segunda fase no ambiente local
+
+- [#24 · Banco de dados e integridade](docs/relatorios/024-banco-de-dados.md) validada com 99 testes sobre 3ee14a9. PRs 1–23 integrados nas bases individuais, main em 2bfc690. Sem artefatos recuperáveis da #24 no remoto. Escopo e nomes das entregas seguintes seguem o anexo de retomada onde faltam prompts individuais.
