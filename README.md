@@ -492,3 +492,11 @@ Atualize o JSON ao mudar serializers, códigos ou URLs. Rode
 `uv run --locked python manage.py test configuracao.test_openapi`.
 Datas usam AAAA-MM-DD. O parser também tolera datas compactas ISO como
 20261201. Envie a forma com hífens para interoperabilidade.
+
+## Integração e operação
+
+Consulte o [guia do frontend](docs/integracao/guia-frontend.md), o
+[procedimento de implantação e recuperação](docs/implantacao.md)
+e o [parecer consolidado](docs/relatorios/relatorio-final-backend.md).
+O perfil de produção exige DJANGO_SETTINGS_MODULE=configuracao.producao
+e configuração de infraestrutura separada.
