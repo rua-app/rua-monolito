@@ -100,3 +100,10 @@ class TestesCatalogo(CenarioChamados):
             custos.append(len(pagina))
         self.assertLessEqual(max(custos), 3)
         self.assertEqual(*custos)
+
+    def test_categoria_inativa_preserva_responsavel(self):
+        with autoria(self.admin.pk):
+            self.pavimentacao.ativo = False
+            self.pavimentacao.save()
+        self.assertEqual(self.definir(self.limpeza).status_code, 400)
+        self.assertEqual(self.client.get(self.rota).data["secretaria_id"], self.obras.pk)
