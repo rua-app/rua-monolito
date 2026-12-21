@@ -2,7 +2,7 @@
 
 ## Objetivo e método
 
-Verificar as relações entre contas, chamados, mídia, avisos e auditoria. Apliquei as 28 migrações em banco vazio e consultei pg_constraint, pg_index e pg_trigger no esquema public, incluindo tabelas do Django.
+Verificar as relações entre contas, chamados, mídia, avisos e auditoria. Apliquei as 27 migrações em banco vazio e consultei pg_constraint, pg_index e pg_trigger no esquema public, incluindo tabelas do Django.
 
 ## Evidências e decisões
 

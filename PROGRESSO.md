@@ -78,3 +78,4 @@ gh pr list --state all --limit 100 --json number,headRefName,baseRefName,state,u
 ### Segunda fase no ambiente local
 
 - [#24 · Banco de dados e integridade](docs/relatorios/024-banco-de-dados.md) validada com 99 testes sobre 3ee14a9. PRs 1–23 integrados nas bases individuais, main em 2bfc690. Sem artefatos recuperáveis da #24 no remoto. Escopo e nomes das entregas seguintes seguem o anexo de retomada onde faltam prompts individuais.
+- [#25 · Consultas e desempenho](docs/relatorios/025-desempenho.md) validada com 100 testes em `perf/consultas`.

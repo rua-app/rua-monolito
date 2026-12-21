@@ -51,15 +51,28 @@ def validar_categoria(categoria_id):
 def atribuir_categoria(prefeitura_id, categoria_id, secretaria_id):
     prefeitura_ativa(prefeitura_id)
     validar_categoria(categoria_id)
+    return _gravar_destino(prefeitura_id, categoria_id, secretaria_id, substituir=False)
+
+
+def substituir_responsavel(prefeitura_id, categoria, secretaria_id):
+    """A prefeitura e a categoria devem estar bloqueadas pela gestão municipal."""
+    if not categoria.ativo:
+        raise ValidationError({"categoria_id": "Selecione uma categoria ativa."})
+    return _gravar_destino(prefeitura_id, categoria.pk, secretaria_id, substituir=True)
+
+
+def _gravar_destino(prefeitura_id, categoria_id, secretaria_id, *, substituir):
     if not Secretaria.objects.filter(
         pk=secretaria_id, prefeitura_id=prefeitura_id, usuario__is_active=True
     ).exists():
         raise ValidationError({"secretaria_id": "Selecione uma secretaria ativa desta cidade."})
     vinculo = vinculo_local(prefeitura_id, categoria_id)
     if vinculo:
-        if vinculo.secretaria_id != secretaria_id:
+        if vinculo.secretaria_id == secretaria_id:
+            return vinculo
+        if not substituir:
             raise ValidationError("Esta categoria já possui responsável neste município.")
-        return vinculo
+        vinculo.delete()
     return SecretariaCategoria.objects.create(
         secretaria_id=secretaria_id, categoria_id=categoria_id
     )
