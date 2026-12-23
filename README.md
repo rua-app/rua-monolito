@@ -16,7 +16,48 @@ Use CPython 3.14 convencional, uv 0.14.0 e PostgreSQL 18. O `uv.lock` fixa
 Django 5.2.20 LTS, DRF 3.18.3, psycopg com binários 3.3.10 e Ruff 0.17.8.
 A série 3.18 do DRF possui versão estável compatível com Python 3.14 e Django 5.2.
 
-## Caminho 1 — GitHub Codespaces
+## Desenvolvimento principal no VS Code
+
+Abra a raiz que contém manage.py no VS Code. No Windows use PowerShell,
+Python 3 no PATH (para criar o .env), Git e Docker Desktop com contêineres
+Linux. Django, uv e PostgreSQL rodam no Compose. Execute na raiz de um
+clone local de desenvolvimento, com banco exclusivo para este projeto.
+
+```powershell
+python .devcontainer/ambiente.py
+git status -sb
+docker compose config --quiet
+docker compose up -d
+docker compose exec aplicacao sh .devcontainer/preparar.sh
+docker compose exec aplicacao uv run --locked python manage.py runserver 0.0.0.0:8000
+```
+
+Confira http://127.0.0.1:8000/saude/ e use Ctrl+C para parar o servidor.
+O script preserva qualquer .env existente. Substitua valores fictícios antes
+de iniciar e mantenha credenciais compatíveis com o volume já inicializado.
+A aplicação usa o host interno banco e a porta 5432. A porta do banco não
+é publicada. Para outra cópia, escolha um nome de projeto Compose diferente
+e defina `$env:RUA_PORTA="8018"` antes de iniciar. Use a porta escolhida na URL.
+
+Após mudanças de dependências ou migrações, repita o preparo. Para parar
+use `docker compose stop`. O volume dados permanece em /var/lib/postgresql.
+Nunca use down -v para atualizar. O ambiente virtual Linux fica no volume
+ambiente. Use a extensão Dev Containers para selecionar esse interpretador.
+No VS Code local, use Git e a extensão Codex no host. Nenhum CLI é obrigatório.
+
+### Dev Container opcional
+
+Abra **Dev Containers: Reopen in Container**. O inicializador precisa do comando
+python no host. Em Linux com identificadores diferentes, antes da primeira
+criação configure RUA_UID e RUA_GID no .env com os resultados de id -u e id -g
+do usuário comum. A imagem recusa UID zero e colisões. Confira a propriedade
+do volume .venv antes de reutilizar um ambiente de outro usuário. No Docker
+Desktop a montagem pode aparecer como root. Nesse caso faça operações Git
+no host. Não configure confiança global nem use setpriv. Para Git dentro do
+contêiner prefira um clone em sistema de arquivos Linux com UID compatível.
+Um worktree vinculado também pode depender de caminhos exclusivos do host.
+
+### GitHub Codespaces opcional
 
 Com acesso ao repositório e ao Codespaces, abra **Code → Codespaces** e crie
 um ambiente na branch do PR. Aguarde o término da preparação. O comando de
@@ -36,7 +77,7 @@ encaminhado e acrescente `/saude/`. A porta 5432 fica na rede interna.
 O volume nomeado `dados` em `/var/lib/postgresql` mantém o banco ao reconstruir
 o contêiner. Preserve o volume e o arquivo de segredos.
 
-## Caminho 2 — Instalação local
+## Instalação nativa opcional em Linux
 
 Use Linux com Git, curl e PostgreSQL 18 em execução, inclusive as ferramentas
 `psql`, `createuser` e `createdb`. Os comandos pressupõem um clone aberto
@@ -122,7 +163,7 @@ o arquivo gerado. Para aplicar a formatação de 100 colunas, use
 ## Usuário do Codespace e Codex CLI opcional
 
 A imagem cria a conta sem privilégios `rua` (UID e GID 1000 por padrão) e
-confere os identificadores antes de usá-los. A criação verifica Git e a
+confere os identificadores antes de usá-los. A criação verifica a disponibilidade do Git e a
 escrita no volume do ambiente virtual. Para conferir uma nova montagem, use
 `id`, `ls -ld . .git .venv`, `test -w .venv`, `git status` e `uv --version`.
 Em caso de conflito, confira os argumentos de build `USUARIO_UID` e

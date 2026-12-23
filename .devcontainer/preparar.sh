@@ -1,7 +1,15 @@
 #!/bin/sh
 set -eu
 test "$(id -u)" -ne 0 || { echo "Use o usuário de desenvolvimento sem privilégios." >&2; exit 1; }
-git status --short >/dev/null
+for ferramenta in git curl uv pg_isready; do
+    command -v "$ferramenta" >/dev/null
+done
+test -s /etc/ssl/certs/ca-certificates.crt
+if [ -d .git ] && [ "$(stat -c %u .)" = "$(id -u)" ] && [ "$(stat -c %u .git)" = "$(id -u)" ]; then
+    git status --short >/dev/null
+else
+    echo "Montagem externa ou worktree. Execute o Git no host proprietário." >&2
+fi
 mkdir -p .venv
 test -w .venv || { echo "Confira o proprietário do volume de .venv." >&2; exit 1; }
 uv sync --locked

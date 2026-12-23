@@ -12,7 +12,7 @@ RUN set -eu; \
     fi; \
     if ! getent group "$USUARIO_GID"; then groupadd --gid "$USUARIO_GID" rua; fi; \
     useradd --uid "$USUARIO_UID" --gid "$USUARIO_GID" --create-home --shell /bin/bash rua; \
-    install -d -o rua -g "$USUARIO_GID" /workspace /workspace/.venv /home/rua/.local/bin
+    install -d -o rua -g "$USUARIO_GID" /workspace /workspace/.venv /home/rua/.local /home/rua/.local/bin
 ENV PATH="/home/rua/.local/bin:${PATH}"
 USER rua
 WORKDIR /workspace

@@ -81,3 +81,4 @@ gh pr list --state all --limit 100 --json number,headRefName,baseRefName,state,u
 - [#25 · Consultas e desempenho](docs/relatorios/025-desempenho.md) validada com 100 testes em `perf/consultas`.
 - [#26 · Cobertura de testes](docs/relatorios/026-cobertura-de-testes.md) validada com 106 testes em `test/cobertura`.
 - [#27 · OpenAPI e Swagger UI](docs/relatorios/027-openapi.md) validada com 108 testes em `docs/openapi`.
+- [#28 · VS Code local e Dev Container](docs/relatorios/028-devcontainer.md) validada com 108 testes em `chore/ambiente-local`.
