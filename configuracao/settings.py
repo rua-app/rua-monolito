@@ -25,6 +25,10 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "rest_framework",
     "contas",
+    "chamados",
+    "anexos",
+    "auditoria",
+    "notificacoes",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
@@ -67,6 +71,42 @@ USE_TZ = True
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": ["contas.autenticacao.AutenticacaoJWT"],
+    "EXCEPTION_HANDLER": "configuracao.api.tratar_excecao",
+    "NUM_PROXIES": 0,
+    "DEFAULT_THROTTLE_RATES": {"entrada": "10/min"},
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
 }
+
+
+def inteiro_positivo(nome, padrao):
+    try:
+        valor = int(os.getenv(nome, padrao))
+        if valor > 0:
+            return valor
+    except ValueError:
+        pass
+    raise ImproperlyConfigured(f"Informe um inteiro positivo em {nome}.")
+
+
+ACESSO_MINUTOS = inteiro_positivo("ACESSO_MINUTOS", 15)
+RENOVACAO_DIAS = inteiro_positivo("RENOVACAO_DIAS", 7)
+
+MEDIA_ROOT = BASE_DIR / "midia_privada"
+IMAGEM_BYTES = inteiro_positivo("IMAGEM_BYTES", 5242880)
+IMAGEM_PIXELS = inteiro_positivo("IMAGEM_PIXELS", 12000000)
+IMAGENS_POR_ORIGEM = inteiro_positivo("IMAGENS_POR_ORIGEM", 5)
+
+GOOGLE_CLIENT_IDS = [
+    valor.strip() for valor in os.getenv("GOOGLE_CLIENT_IDS", "").split(",") if valor.strip()
+]
+
+NOTIFICAR_EMAIL = os.getenv("NOTIFICAR_EMAIL", "").lower() in {"true", "1", "sim"}
+URL_PUBLICA = obrigatoria("URL_PUBLICA").rstrip("/") if NOTIFICAR_EMAIL else ""
+EMAIL_HOST = os.getenv("EMAIL_HOST", "localhost")
+EMAIL_PORT = inteiro_positivo("EMAIL_PORT", 25)
+EMAIL_TIMEOUT = 5
+DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "rua@localhost")
+
+DOCUMENTACAO_API = os.getenv("DOCUMENTACAO_API", "false").lower() in {"1", "true", "sim"}

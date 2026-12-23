@@ -1,8 +1,12 @@
 services:
   aplicacao:
-    build: .devcontainer
+    build:
+      context: .devcontainer
+      args:
+        USUARIO_UID: ${RUA_UID:-1000}
+        USUARIO_GID: ${RUA_GID:-1000}
     ports:
-      - "127.0.0.1:8000:8000"
+      - "127.0.0.1:${RUA_PORTA:-8000}:8000"
     volumes:
       - .:/workspace
       - ambiente:/workspace/.venv

@@ -4,7 +4,8 @@
   "service": "aplicacao",
   "remoteUser": "rua",
   "workspaceFolder": "/workspace",
-  "initializeCommand": "sh .devcontainer/ambiente.sh",
+  "initializeCommand": ["python", ".devcontainer/ambiente.py"],
+  "updateRemoteUserUID": true,
   "postCreateCommand": "sh .devcontainer/preparar.sh",
   "forwardPorts": [8000],
   "portsAttributes": {
