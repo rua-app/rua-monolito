@@ -82,3 +82,6 @@ gh pr list --state all --limit 100 --json number,headRefName,baseRefName,state,u
 - [#26 · Cobertura de testes](docs/relatorios/026-cobertura-de-testes.md) validada com 106 testes em `test/cobertura`.
 - [#27 · OpenAPI e Swagger UI](docs/relatorios/027-openapi.md) validada com 108 testes em `docs/openapi`.
 - [#28 · VS Code local e Dev Container](docs/relatorios/028-devcontainer.md) validada com 108 testes em `chore/ambiente-local`.
+- [#29 · Preparação de produção e recuperação](docs/relatorios/029-producao.md) validada com 110 testes em `chore/preparacao-producao`.
+
+Confira o [inventário de entregas](docs/relatorios/relatorio-final-backend.md) e o [guia de integração](docs/integracao/guia-frontend.md). A cadeia parte da revisão de segurança. Os PRs #25 a #29 foram publicados e passaram na CI. [Consultar a entrega final](https://github.com/rua-app/rua-monolito/pulls?q=is%3Apr+head%3Achore%2Fpreparacao-producao).

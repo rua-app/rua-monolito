@@ -41,6 +41,13 @@ jobs:
       - run: uv run --locked ruff check .
       - run: uv run --locked ruff format --check .
       - run: uv run --locked python manage.py check
+      - name: Verificar perfil de produção sem abrir conexão
+        env:
+          ALLOWED_HOSTS: api.example.org
+          RUA_MIDIA: /srv/rua/privado
+          POSTGRES_CA: /etc/ssl/certs/ca-certificates.crt
+        run: |
+          uv run --locked python manage.py check --deploy --settings=configuracao.producao
       - run: uv run --locked python manage.py makemigrations --check --dry-run
       - name: Aplicar migrações e verificar idempotência
         run: |
