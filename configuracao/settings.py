@@ -108,3 +108,5 @@ EMAIL_HOST = os.getenv("EMAIL_HOST", "localhost")
 EMAIL_PORT = inteiro_positivo("EMAIL_PORT", 25)
 EMAIL_TIMEOUT = 5
 DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "rua@localhost")
+
+DOCUMENTACAO_API = os.getenv("DOCUMENTACAO_API", "false").lower() in {"1", "true", "sim"}

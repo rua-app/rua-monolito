@@ -436,3 +436,18 @@ O filtro opcional `categoria` recebe o ID. A ordem é por ID crescente, com `pag
 ```
 
 Use `GET /api/v1/chamados/42/` para consultar o detalhe. Uma mudança de município pode tornar o ponto e o detalhe inacessíveis mesmo ao autor. Chamados sem GPS continuam na lista normal. A renderização cabe ao cliente.
+
+## Swagger UI e OpenAPI
+
+Contrato versionado em [docs/openapi.json](docs/openapi.json). Ative
+`DOCUMENTACAO_API=True` apenas no ambiente local e recrie o serviço de
+aplicação para recarregar o arquivo de ambiente. Acesse [/docs/](/docs/)
+e [/docs/openapi.json](/docs/openapi.json) no mesmo servidor. Não há login
+nessas rotas quando habilitadas. O navegador carrega os arquivos locais do
+Swagger UI. Use dados de teste, entre em autenticacao/entrar e cole apenas
+o token de acesso em Authorize. A execução altera o banco conectado.
+
+Atualize o JSON ao mudar serializers, códigos ou URLs. Rode
+`uv run --locked python manage.py test configuracao.test_openapi`.
+Datas usam AAAA-MM-DD. O parser também tolera datas compactas ISO como
+20261201. Envie a forma com hífens para interoperabilidade.
